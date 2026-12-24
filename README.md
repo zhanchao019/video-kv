@@ -1,58 +1,69 @@
-# VCA-Forcing v1.0: Program-Induced KV Manifold Operators for Visual Coding Agents
+# VCA-Forcing v2.0: Rotated-Phasor Cumulant KV Folding & Joint-White-Noise Diffusion Transport
 
-> **Unified Dual-Operator Framework (Oral / TPAMI Complete Codebase, Design Specification & Manuscript)**
+> **Mathematically Sound & Signature-Exact Codebase for Visual Coding Agents**
 >
-> * **Direction 1 — Quotient KV Folding ($\mathcal{F}_{\Delta C}$)**: *RoPE-Canonicalized Log-Mass Conserving KV Folding* for multi-turn VLM Coding Agents, featuring **exact first-order Taylor error cancellation ($O(\varepsilon_K)=O(\varepsilon_V)=0$)**, a closed-form second-order upper bound (Proposition 1), zero heuristic head-classification thresholds, and 100% dense GQA alignment for FlashAttention-2 / PyTorch SDPA.
-> * **Direction 2 — Equivariant KV & Latent Pushforward ($\mathcal{T}_{C_0 \to C_t}$, PEDT)**: *Program-Equivariant Diffusion Transport*, resolving the 2D screen-space guidance impossibility triangle (*CGI plastic appearance leakage* vs. *counterfactual identity/texture drift*) via white-box 3D canonical surface coordinates $U_t(x) \in \Omega$, analytic occlusion masks $M_{\text{vis}}(x)$, variance-preserving Gaussian noise pushforward, and exact rendering-equation physical irradiance ratio modulation $\rho_t(x) = E(C_t, x) / E(C_0, W(x))$.
+> * **Direction 1 — Rotated-Phasor & $\mathbb{R}^{2d}$ Cumulant KV Folding ($\mathcal{F}_{\Delta C}$)**:
+>   * Properly credits **ToMe Proportional Attention** (Bolya et al., ICLR 2023) for zeroth-order $+\log m_j$ mass compensation on non-rotary tokens, and resolves the **RoPE averaging non-commutativity failure** (`derotate -> mean -> single-anchor re-rotate`, which leaves an uncancelled $O(\theta)$ first-order error) by folding directly into **Rotated-Phasor Centroids** $\bar{k}_j^{\mathrm{rot}} = \frac{1}{m_j}\sum_{i\in C_j} R(p_i)k_i$.
+>   * Recovers the **second-order rotary key-variance cumulant** $\frac{1}{2d}\langle q^{\odot 2}, \sigma_{K,j}^2\rangle$ inside a **single native PyTorch SDPA / FlashAttention call** via $\mathbb{R}^{2d}$ query-key augmentation.
+>   * Backed by an **airtight, zero-approximation non-asymptotic Jensen-Lagrange error bound (Theorem 1)** ($Z(q) \ge \bar{Z}(q)$ unconditionally via Jensen's inequality), verified across **1,000 randomized adversarial counterexamples** (including real multi-turn RoPE, $\bar{v}_j = \mathbf{0}$, and extreme query norms) with **0 violations**.
+> * **Direction 2 — Joint-White-Noise Program-Equivariant Diffusion Transport ($\mathcal{T}_{C_0 \to C_t}$, PEDT)**:
+>   * Replaces marginal-only bilinear noise rescaling ($w/\|w\|_2$, which introduces $+0.283$ colored spatial autocorrelation) with **Orthogonal Brownian-Bridge Sub-Cell White-Noise Transport ($K\times K$ subdivision + injective fine-lattice deduplication, Theorem 2)**, preserving the **exact spatial joint distribution $\mathcal{N}(\mathbf{0}, I_{HWC})$** (empirical spatial $\mathrm{Lag\text{-}1} = -0.00005$).
+>   * Couples white-box 6-channel canonical surface coordinates $U_t(x) \in \Omega$ with signature-exact **Diffusers MM-DiT / 3D-DiT spatial self-attention KV pullback**.
+> * **True `transformers` & `diffusers` Integration (`hf_diffusers_hooks.py` & `scripts/eval_real_8xa100.py`)**:
+>   * Drop-in `Qwen2_5_VLPhasorDynamicCache` + `install_qwen2_5_vl_phasor_folding(model)` matching `Qwen2_5_VLAttention.forward`, and `FluxPEDTAttnProcessor2_0` / `WanPEDTAttnProcessor2_0` matching `FluxTransformer2DModel` & `WanTransformer3DModel`.
 
-## 1. Documentation, Research Thinking & TPAMI Paper Draft
-
-- **Research Thinking & v0.1 $\to$ v1.0 Evolution**: [`docs/RESEARCH_THINKING_AND_EVOLUTION.md`](docs/RESEARCH_THINKING_AND_EVOLUTION.md) — First-principles critique of v0.1 heuristics (partition collapse, GQA/M-RoPE mismatch, and 2D screen-space impossibility triangle) and full mathematical intuition behind the dual operators.
-- **System Architecture & 8$\times$A100 Specification**: [`docs/ARCHITECTURE_AND_SPECIFICATION.md`](docs/ARCHITECTURE_AND_SPECIFICATION.md) — Exact tensor contracts, 6-channel white-box AOV specification, 8$\times$A100 (4+4) GPU deployment topology, and standard ablation matrices.
-- **IEEE TPAMI / CVPR Oral Paper Draft (LaTeX + Compiled PDF)**:
-  - Self-contained two-column LaTeX manuscript (with formal proofs of Proposition 1 & Proposition 2, vector TikZ architecture diagram, PGFPlots quantitative curves, and ablation tables): [`paper/vca_forcing_tpami_draft.tex`](paper/vca_forcing_tpami_draft.tex)
-  - Compiled 6-page publication-ready PDF: [`paper/vca_forcing_tpami_draft.pdf`](paper/vca_forcing_tpami_draft.pdf)
-
-## 2. Repository Structure
+## 1. Repository Structure
 
 ```text
-video/
+video-kv/
 ├── pyproject.toml
 ├── README.md
 ├── docs/
-│   ├── RESEARCH_THINKING_AND_EVOLUTION.md  # Full research thinking & v0.1 -> v1.0 theoretical derivation
-│   └── ARCHITECTURE_AND_SPECIFICATION.md   # Tensor API contracts, 6-channel AOV spec & 8xA100 ablation plan
+│   ├── RESEARCH_THINKING_AND_EVOLUTION.md  # Critique of v1.0 flaws & full v2.0 theoretical derivation
+│   └── ARCHITECTURE_AND_SPECIFICATION.md   # API contracts, HF/Diffusers hook specs & evaluation boundaries
 ├── paper/
-│   ├── vca_forcing_tpami_draft.tex         # Self-contained 2-column TPAMI / Oral LaTeX manuscript
-│   └── vca_forcing_tpami_draft.pdf         # Compiled 6-page PDF manuscript
+│   ├── vca_forcing_tpami_draft.tex         # Rewritten 2-column working manuscript (Theorems 1 & 2, TikZ, PGFPlots)
+│   └── vca_forcing_tpami_draft.pdf         # Compiled PDF manuscript
 ├── vca_forcing/
-│   ├── __init__.py                         # Public dual-operator API exports
-│   ├── kv_folding.py                       # Direction 1: 25-line log_mass_kv_fold, 3D M-RoPE, Prop. 1 bound, AST+Visual clusterer
-│   ├── pedt.py                             # Direction 2: Canonical UVW KD-tree pushforward, silhouette-clean warp, unit-var noise
-│   ├── sandbox_3d.py                       # 6-channel analytic 3D ray-tracing sandbox + Blender 4.x Multilayer EXR AOV generator
-│   ├── agent_harness.py                    # Closed-loop smolagents-compatible VLM + Diffusion controller
-│   └── hf_diffusers_hooks.py               # Production 8xA100 adapters for Qwen2.5-VL (GPUs 0..3) & Flux/Wan2.1 (GPUs 4..7)
+│   ├── __init__.py                         # v2.0 public exports
+│   ├── kv_folding.py                       # Rotated-Phasor + R^{2D} Cumulant SDPA + Theorem 1 Jensen-Lagrange bound
+│   ├── pedt.py                             # Orthogonal Brownian Sub-Cell White-Noise Transport + UVW KV pullback
+│   ├── sandbox_3d.py                       # 6-channel analytic 3D sandbox + Blender 4.x Multilayer EXR AOV generator
+│   ├── agent_harness.py                    # Windowed M-RoPE closed-loop controller with Theorem 1 auditing
+│   └── hf_diffusers_hooks.py               # Signature-exact Qwen2.5-VL DynamicCache/Attn & FLUX/Wan AttnProcessors
 ├── tests/
-│   └── test_vca_forcing_v1.py              # Full theorem & equivariance test suite + 3-panel benchmark plot generator
+│   └── test_vca_forcing_v1.py              # 1,000-trial adversarial Theorem 1 suite + Monte-Carlo white-noise ACF suite
 ├── scripts/
-│   └── run_8xa100_pipeline.sh              # One-click verification & Blender AOV setup script
+│   ├── run_8xa100_pipeline.sh              # Offline theorem suite + `--real-models` 8xA100 GPU benchmark launcher
+│   └── eval_real_8xa100.py                 # Live GPU runner for Qwen/Qwen2.5-VL-7B-Instruct & FLUX.1-dev
 └── benchmarks/
-    ├── benchmark_metrics.json              # Verified numerical benchmark results
-    ├── blender_pedt_aov_setup.py           # Auto-generated Blender 4.x Cycles Multilayer EXR AOV setup script
-    └── vca_forcing_v1_verification.png     # 3-panel empirical verification plot
+    ├── benchmark_metrics.json              # Verified v2.0 operator & Monte-Carlo metrics
+    ├── blender_pedt_aov_setup.py           # Blender 4.x Cycles Multilayer EXR AOV script
+    └── vca_forcing_v2_verification.png     # 3-panel Real-RoPE, Spatial White-Noise ACF & Windowed M-RoPE plot
 ```
 
-## 3. Verified Empirical Results
+## 2. Verified Operator & Statistical Results (Reproducible Offline)
 
-Running `bash scripts/run_8xa100_pipeline.sh` reproduces all 5 mathematical and system verification suites:
+Running `bash scripts/run_8xa100_pipeline.sh` executes all 5 adversarial and statistical verification suites:
 
-- **Proposition 1 Taylor Log-Log Slope**: **`2.0001`** (exact quadratic $O(\sigma^2)$ scaling confirming complete first-order error cancellation; at $\sigma = 10^{-3}$, `log_mass_kv_fold` achieves L2 error **`5.52e-7`** vs. **`0.5441`** for naive centroid/eviction without $+\log m_j$ compensation — a **986,580x** error reduction).
-- **8-Turn Multi-Edit Visual-Code Trajectory**: **`3.14x`** GQA-aligned KV sequence compression (`2104 -> 670` tokens) with max attention L2 drift **`2.78e-3`** (strictly below Proposition 1 upper bound, vs. **`0.4609`** for naive eviction).
-- **Counterfactual 3D Pose ($\pm 28^\circ$ Yaw) + Relighting ($73^\circ$--$83^\circ$ Key-Light Shift) Equivariance**: PEDT achieves **`37.23 dB`** visible manifold equivariance PSNR while maintaining exact unit terminal Gaussian noise variance (`1.00`), outperforming v0.1 strong CGI proxy injection (**`19.52 dB`**, plastic appearance leakage) by **`+17.71 dB`** and v0.1 2D screen-space annealed guidance (**`13.48 dB`**, 2D feature drift) by **`+23.75 dB`**.
+| Verification Suite | Metric | Legacy v1.0 | VCA-Forcing v2.0 | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Theorem 1 Adversarial Stress Test** | Bound Violations (1,000 Real-RoPE / $\bar{v}_j=0$ trials) | $>148\times$ violation | **0 / 1,000** ($\max \text{ratio} \le 1.0$) | Exact non-asymptotic |
+| **Real Multi-Turn RoPE Scaling** | Log-Log Error Slope vs. Phase Step $\Delta\theta$ | `0.9267` ($O(\theta)$ leak) | **`2.0356`** ($O(\theta^2)$ cancellation) | **$276.7\times$** lower err @ $\Delta\theta=0.02$ |
+| **8-Turn Windowed M-RoPE + AST** | Dense GQA Compression & Attention $L_2$ Drift | `2.26e-3` drift | **`2.58x`** (`2104 -> 816`), **`9.0e-5`** drift | **$25.1\times$** lower drift |
+| **Warped Terminal Noise Joint Law** | Marginal Variance & Spatial Lag-1 Autocorrelation | $\mathrm{Var}=1.00$, **$\mathrm{Lag\text{-}1}=+0.2831$** (Colored) | $\mathrm{Var}=1.0006$, **$\mathrm{Lag\text{-}1}=-0.00005$** | Exact $\mathcal{N}(\mathbf{0}, I_{HWC})$ |
 
-## 4. Quick Verification
+> **Scope Note on Generative Metrics**: Offline unit tests verify mathematical operator bounds, Monte-Carlo spatial white-noise covariance, and algebraic rendering-equation surface pullback. Actual perceptual and identity metrics under non-linear VAE decoding and multi-step diffusion sampling require running `bash scripts/run_8xa100_pipeline.sh --real-models` on an 8$\times$A100 node with `Qwen/Qwen2.5-VL-7B-Instruct` and `black-forest-labs/FLUX.1-dev`.
+
+## 3. Running Offline Verification vs. 8$\times$A100 Live Model Evaluation
 
 ```bash
 pip install -e .
+
+# 1. Run deterministic 1,000-trial adversarial Theorem 1 + Monte-Carlo white-noise ACF verification
 bash scripts/run_8xa100_pipeline.sh
+
+# 2. Run live Qwen2.5-VL-7B (cuda:0) + FLUX.1-dev (cuda:4) benchmarks on your 8xA100 node
+pip install -e ".[gpu]"
+bash scripts/run_8xa100_pipeline.sh --real-models --qwen-device cuda:0 --flux-device cuda:4
 ```

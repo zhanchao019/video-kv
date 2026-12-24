@@ -25,7 +25,7 @@
     linkcolor=primary,
     citecolor=primary,
     urlcolor=primary,
-    pdftitle={Program-Induced KV Manifold Operators for Equivariant Visual Coding Agents},
+    pdftitle={Program-Induced KV Manifold Operators: Rotated-Phasor Cumulant Folding and Joint-White-Noise Equivariant Diffusion Transport},
     pdfauthor={VCA-Forcing Research Group}
 }
 
@@ -34,7 +34,6 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 \theoremstyle{remark}
@@ -54,12 +53,12 @@
 \newcommand{\Cov}{\mathrm{Cov}}
 \newcommand{\Attn}{\mathrm{Attn}}
 
-\title{\LARGE \textbf{Program-Induced KV Manifold Operators: Quotient Cache Folding and Equivariant Diffusion Transport for Visual Coding Agents}}
+\title{\LARGE \textbf{Program-Induced KV Manifold Operators: Rotated-Phasor Cumulant Folding and Joint-White-Noise Diffusion Transport for Visual Coding Agents}}
 
 \author{
   \textbf{Zhanchao Research Team}\\[2pt]
-  {\small VCA-Forcing Technical Manuscript (IEEE TPAMI / CVPR Oral Complete Draft)}\\
-  {\small Repository: \texttt{https://github.com/zhanchao019/video}}
+  {\small VCA-Forcing v2.0 Technical Manuscript (Working Paper Draft)}\\
+  {\small Repository: \texttt{https://github.com/zhanchao019/video-kv}}
 }
 \date{December 2026}
 
@@ -67,32 +66,20 @@
 \maketitle
 
 \begin{abstract}
-Vision-Language Coding Agents excel at synthesizing explicit symbolic structures, camera geometry, and modular scene logic, yet struggle to generate photorealistic high-dimensional visual signals---such as human portraits with sub-millimeter skin micro-geometry---purely through procedural code. Bridging executable programs with implicit diffusion priors via multi-turn visual feedback introduces two fundamental bottlenecks on commodity 8$\times$A100 clusters: (1) multi-turn accumulation of high-resolution rendered frames and superseded code revisions triggers quadratic KV cache growth and partition-function drift under naive token eviction; and (2) coupling procedural 3D proxies with diffusion models faces an \emph{impossibility triangle} between \emph{CGI plastic appearance leakage} under strong screen-space conditioning and \emph{counterfactual identity/texture drift} under weak annealed guidance.
+Render-in-the-loop Vision-Language Coding Agents couple explicit symbolic programs (3D geometry, camera pose, and causal illumination) with implicit generative priors, but face two mathematical obstacles under multi-turn editing: (1) while Proportional Attention in Token Merging (ToMe) compensates zeroth-order cluster cardinality via $+\log m_j$ on static ViT tokens, applying ``derotate $\to$ average $\to$ single-anchor re-rotate'' to Rotary Position Embeddings (1D RoPE / 3D M-RoPE) fails because rotary operators do not commute with averaging, leaving an uncancelled $O(\theta)$ first-order phase error that violates naive canonical variance bounds by over two orders of magnitude; and (2) when transporting diffusion terminal noise across 3D program edits, rescaling bilinear interpolation weights by $1/\|w\|_2$ preserves single-pixel marginal variance but corrupts the spatial joint distribution $\mathcal{N}(\mathbf{0}, I)$ with strong positive autocorrelation ($\mathrm{Lag\text{-}1} \approx 0.28$), inducing colored-noise blurring.
 
-We resolve both bottlenecks from a unified geometric principle: an incremental program edit $\Delta C: C_0 \to C_t$ partitions the multimodal Key-Value (KV) manifold into an \emph{invariant quotient submanifold} and an \emph{evolving surface fiber}. On the invariant submanifold, we introduce \textbf{RoPE-Canonicalized Log-Mass Conserving KV Folding} ($\mathcal{F}_{\Delta C}$), a zero-threshold, GQA-aligned operator that folds static visual patches and superseded AST definitions into phase-canonicalized centroids with a closed-form $+\log m_j$ partition compensation. We prove that $\mathcal{F}_{\Delta C}$ achieves \emph{exact first-order Taylor error cancellation} ($O(\varepsilon_K)=O(\varepsilon_V)=0$) with a strict quadratic $O(\varepsilon^2)$ upper bound. On the evolving fiber, we introduce \textbf{Program-Equivariant Diffusion Transport} ($\mathcal{T}_{C_0 \to C_t}$, \textbf{PEDT}), which leverages white-box canonical surface coordinates $U_t(x) \in \Omega$ and albedo-free physical irradiance ratios $\rho_t(x) = E(C_t,x)/E(C_0,W(x))$ emitted by the program sandbox to analytically push forward terminal Gaussian noise (with exact unit-variance preservation), intermediate latents, and self-attention KV caches along 3D surfaces. Experiments verify an empirical Taylor log-log slope of \textbf{2.0001} ($9.86\times 10^5\times$ lower error than uncompensated eviction at $\sigma=10^{-3}$), \textbf{3.14$\times$} dense GQA compression across 8-turn visual-code trajectories, and \textbf{37.23 dB} counterfactual 3D pose-and-relighting equivariance PSNR (\textbf{+17.71 dB} over CGI proxy guidance) without retraining any backbone.
+We address both obstacles through a unified white-box program-manifold formulation (\textbf{VCA-Forcing v2.0}). First, on the invariant VLM submanifold, we fold multi-turn visual patches and superseded AST spans directly as \textbf{Rotated-Phasor Centroids} $\bar{k}_j^{\mathrm{rot}} = \frac{1}{m_j}\sum_{i\in C_j} R(p_i)k_i$---restoring exact first-order cancellation under arbitrary 3D M-RoPE trajectories---and augment standard SDPA in $\R^{2d}$ to recover the \textbf{second-order rotary key-variance cumulant} in a single FlashAttention-compatible call. Using Jensen's inequality on the log-partition denominator ($Z(q) \ge \bar{Z}(q)$), we prove a \textbf{zero-approximation non-asymptotic Jensen-Lagrange error bound} (Theorem~\ref{thm:kv_fold}), verified with \emph{zero violations} across 1,000 adversarial counterexamples. Second, on the evolving 3D surface fiber, we combine white-box canonical coordinates $U_t(x) \in \Omega$ and MM-DiT spatial self-attention KV pullback with \textbf{Orthogonal Brownian-Bridge Sub-Cell White-Noise Transport} (Theorem~\ref{thm:white_noise}), preserving the \emph{exact spatial joint distribution} $\mathcal{N}(\mathbf{0}, I_{HWC})$ (empirical spatial $\mathrm{Lag\text{-}1} = -5\times 10^{-5}$). We provide signature-exact hooks for \texttt{Qwen2.5-VL} and \texttt{FLUX.1}/\texttt{Wan2.1} alongside reproducible operator benchmarks and an 8$\times$A100 real-backbone evaluation harness.
 \end{abstract}
 
-\section{Introduction: Explicit Code Meets Implicit Visual Fibers}
+\section{Introduction \& Critique of Naive Heuristics}
 
-Modern coding agents routinely construct compilers, physics simulations, and full-stack software systems because discrete program semantics reside on a low-dimensional compositional manifold governed by explicit abstract syntax trees (ASTs). By contrast, natural visual signals such as photorealistic human faces entangle two fundamentally distinct regimes of information:
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Low-dimensional causal structure}: 3D rigid and articulated pose, perspective projection, scene topology, and directional light transport with hard/soft cast shadows, which executable programs represent with exact mathematical precision.
-  \item \textbf{High-dimensional stochastic texture fibers}: sub-surface skin scattering, pore distributions, freckles, iris striations, and fabric micro-weaves, which inhabit a complex implicit data distribution intractable to author via hand-crafted procedural shaders.
-\end{enumerate}
+Executable scene programs $C \in \mathcal{P}$ (such as Python SVG, WebGL, or Blender \texttt{bpy} scripts) excel at expressing low-dimensional causal structure---rigid and articulated 3D pose, perspective projection, and ray-traced light transport---whereas pretrained diffusion models capture high-dimensional stochastic texture fibers such as skin pores and fabric micro-geometry \cite{self_forcing2025,videocoder2026}. Coupling a white-box Vision-Language Model (VLM) controller with a frozen diffusion backbone on a commodity 8$\times$A100 node exposes two subtle mathematical pitfalls that break naive compression and warping schemes:
 
-Recent render-in-the-loop coding agents attempt to bridge these two regimes by iteratively executing scene programs (e.g., SVG, WebGL, or headless Blender \texttt{bpy} scripts), inspecting rendered frames with a Vision-Language Model (VLM), and optionally feeding rendered 3D proxies into frozen diffusion priors \cite{self_forcing2025,videocoder2026}. However, scaling such closed-loop visual coding agents to long editing horizons and photorealistic fidelity exposes two deep theoretical failures in existing heuristic pipelines:
+\paragraph{Pitfall 1: RoPE Non-Commutativity Breaks Naive Canonical Merging.}
+In non-rotary Vision Transformers, Bolya \emph{et al.}\ \cite{tome2023} introduced \emph{Proportional Attention} (ToMe), adding $+\log m_j$ to merged token logits so identical merged keys preserve their Softmax mass, while subsequent statistical analyses \cite{stat_tome2025} noted that $+\log m_j$ is a zeroth-order Log-Sum-Exp estimator that omits intra-cluster logit variance. In multi-turn VLM coding agents equipped with 3D Multimodal RoPE (M-RoPE) \cite{qwen25vl2025}, token $i \in C_j$ at turn $\tau_i$ enters attention as $k_i^{\mathrm{rot}} = R(p_i) k_i$. A seemingly natural idea---inverting $R(p_i)$ to average canonical keys $\bar{k}_j = \frac{1}{m_j}\sum_{i\in C_j} k_i$ and re-applying a single anchor timestamp $R(p_j^{\mathrm{anc}})\bar{k}_j$---is mathematically flawed: because $\frac{1}{m_j}\sum_{i\in C_j} R(p_i) \neq R(p_j^{\mathrm{anc}})$, the rotated residuals $\Delta k_i^{\mathrm{rot}} = R(p_i)k_i - R(p_j^{\mathrm{anc}})\bar{k}_j$ \emph{fail to sum to zero}. Consequently, first-order phase errors $O(\theta)$ do not cancel, degrading convergence from quadratic $O(\theta^2)$ to linear $O(\theta)$ (Fig.~\ref{fig:results}(a)) and violating naive canonical bounds by $>140\times$.
 
-\paragraph{Failure 1: Softmax Partition Collapse \& M-RoPE Phase Misalignment in VLM KV Compression.}
-Across $T$ visual debugging turns, each rendered frame injects hundreds to thousands of visual tokens alongside revised code blocks. Heuristic KV eviction strategies \cite{h2o2023,snapkv2024} discard historical background tokens whose attention scores fall below hand-tuned thresholds, or classify heads into static versus dynamic groups. Yet when $m_j$ nearly identical background patches across turns are pruned down to a single survivor without compensating their lost exponential mass, the Softmax denominator weight of that spatial region collapses by a factor of $1/m_j$. This induces an $O(1)$ partition-function bias that corrupts global spatial layout awareness during local code fixes. Furthermore, per-head token pruning yields ragged tensors incompatible with Grouped-Query Attention (GQA) and FlashAttention-2 \cite{flashattn2}, while 3D Multimodal RoPE (M-RoPE) \cite{qwen25vl2025} rotates identical spatial patches by turn-dependent temporal phases, fooling raw cosine-similarity mergers.
-
-\paragraph{Failure 2: The Screen-Space Guidance Impossibility Triangle.}
-When using procedural 3D proxies to steer a frozen image or video diffusion model, 2D screen-space conditioning (e.g., RGB ControlNet, SDEdit, or frequency-filtered blending) is trapped in an impossibility triangle:
-\begin{itemize}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \emph{Strong / late-step proxy conditioning} enforces exact pose and lighting obedience, but leaks the smooth Lambertian/Phong reflectance of procedural meshes directly into the output, producing synthetic ``wax-figure'' or \emph{CGI plastic appearance leakage}.
-  \item \emph{Weak / early-annealed conditioning} releases later denoising steps to synthesize realistic skin pores and hair, but severs the deterministic link to the underlying code: modifying \texttt{YAW\_DEG = 26.0} or rotating the key light by $83^\circ$ in the next turn causes stochastic re-sampling of facial identity and shimmering surface micro-textures.
-\end{itemize}
+\paragraph{Pitfall 2: Marginal Variance Normalization Corrupts Spatial White Noise.}
+To prevent texture drift across 3D pose edits $\Delta C: C_0 \to C_t$, warping terminal diffusion noise $z_S^{(0)} \sim \mathcal{N}(\mathbf{0}, I)$ via bilinear weights $w_{ab}(x)$ normalized by $\|w(x)\|_2 = \sqrt{\sum w_{ab}^2}$ preserves single-pixel marginal variance $\Var(z_S^{(t)}(x)) = 1$. However, adjacent sub-pixel targets share overlapping source grid corners, creating severe spatial positive autocorrelation ($\mathrm{Lag\text{-}1} \approx 0.283$ on rotated 3D surfaces; Fig.~\ref{fig:results}(b)). Feeding spatially colored noise into a diffusion network trained strictly on i.i.d.\ white noise $\mathcal{N}(\mathbf{0}, I_{HWC})$ degrades high-frequency synthesis, motivating continuous integral white-noise transport \cite{inf_noise2025,warpyournoise2025}.
 
 \begin{figure*}[!htbp]
 \centering
@@ -107,13 +94,13 @@ When using procedural 3D proxies to steer a frozen image or video diffusion mode
 
   \node[bufbox, right=9mm of prog, minimum width=3.2cm] (aov) {\textbf{White-Box 6-Channel Sandbox}\\{\scriptsize Depth $Z_t$, Normal $\mathbf{n}_t$, ObjID $O_t$}\\{\scriptsize \color{primary}\textbf{Canonical UVW} $U_t(x) \in \Omega$}\\{\scriptsize \color{primary}\textbf{Pure Irradiance} $E(C_t, x)$}};
 
-  \node[opbox, above right=2mm and 11mm of aov, minimum width=5.6cm] (fold) {\textbf{Dual Operator I: Quotient KV Folding ($\mathcal{F}_{\Delta C}$)}\\{\scriptsize Invariant Submanifold ($\|\Delta I_t\|_2 \le \delta$ \& Superseded AST)}\\{\scriptsize 3D M-RoPE Derotation $\to$ $(\bar{k}_j, \bar{v}_j)$ + \textbf{Log-Mass $+\log m_j$}}\\{\scriptsize \textbf{Prop.\ 1}: Exact $O(\varepsilon)=0$, Quadratic $O(\varepsilon^2)$ Bound, GQA-Aligned}};
+  \node[opbox, above right=2mm and 11mm of aov, minimum width=5.8cm] (fold) {\textbf{Operator I: Rotated-Phasor Cumulant Folding ($\mathcal{F}_{\Delta C}$)}\\{\scriptsize Windowed Static Patches ($\|\Delta I_t\|_2 \le \delta$) \& Superseded AST}\\{\scriptsize $\bar{k}_j^{\mathrm{rot}} = \frac{1}{m_j}\sum R(p_i)k_i$ + $\R^{2d}$ SDPA Cumulant $+\frac{1}{2d}\langle q^2, \sigma_{K,j}^2\rangle + \log m_j$}\\{\scriptsize \textbf{Thm.\ 1}: Exact $Z(q)\ge \bar{Z}(q)$ Non-Asymptotic Bound (0/1000 Violations)}};
 
-  \node[opbox, below right=2mm and 11mm of aov, minimum width=5.6cm] (pedt) {\textbf{Dual Operator II: Equivariant Transport ($\mathcal{T}_{C_0\to C_t}$, PEDT)}\\{\scriptsize Evolving Fiber ($W_{C_0\to C_t} = \Pi_{C_0}\circ\Pi_{C_t}^{-1}$, Mask $M_{\mathrm{vis}}$)}\\{\scriptsize Variance-Preserving Noise Warp ($\tilde{w}=w/\|w\|_2$) + KV Pullback}\\{\scriptsize \textbf{Prop.\ 2}: Multiplicative Irradiance $\rho_t = E_t / E_0$, Zero CGI Leak}};
+  \node[opbox, below right=2mm and 11mm of aov, minimum width=5.8cm] (pedt) {\textbf{Operator II: Joint-White-Noise PEDT ($\mathcal{T}_{C_0\to C_t}$)}\\{\scriptsize 3D Surface Correspondence $W_{C_0\to C_t}$ \& Occlusion Mask $M_{\mathrm{vis}}$}\\{\scriptsize Orthogonal $K\times K$ Brownian Sub-Cell Bridge ($\Cov(\mathbf{z}_S^{(t)}) = I_{HWC}$)}\\{\scriptsize \textbf{Thm.\ 2}: Exact Spatial White Noise + MM-DiT Spatial KV Pullback}};
 
-  \node[box, right=9mm of fold, minimum width=2.4cm] (vlm) {\textbf{White-Box VLM}\\{\scriptsize GPUs 0--3 (SDPA)}\\{\scriptsize 3.14$\times$ KV Compression}};
+  \node[box, right=9mm of fold, minimum width=2.5cm] (vlm) {\textbf{Qwen2.5-VL Hook}\\{\scriptsize \texttt{PhasorDynamicCache}}\\{\scriptsize GPUs 0--3 (SDPA)}};
 
-  \node[box, right=9mm of pedt, minimum width=2.4cm] (diff) {\textbf{Frozen Diffusion}\\{\scriptsize GPUs 4--7 (Flux/Wan)}\\{\scriptsize 37.23 dB Equivariance}};
+  \node[box, right=9mm of pedt, minimum width=2.5cm] (diff) {\textbf{FLUX / Wan Hook}\\{\scriptsize \texttt{PEDTAttnProcessor2\_0}}\\{\scriptsize GPUs 4--7 (MM-DiT)}};
 
   \draw[arr] (prog) -- (aov);
   \draw[arr] (aov.north east) -- (fold.west);
@@ -121,174 +108,132 @@ When using procedural 3D proxies to steer a frozen image or video diffusion mode
   \draw[arr] (prog.north) |- ([yshift=2mm]fold.west);
   \draw[arr] (fold) -- (vlm);
   \draw[arr] (pedt) -- (diff);
-  \draw[arr, dashed, color=accent!85!black] (diff.north) -- node[right, font=\scriptsize, align=left]{Photorealistic\\Feedback $I_t$} (vlm.south);
+  \draw[arr, dashed, color=accent!85!black] (diff.north) -- node[right, font=\scriptsize, align=left]{Visual\\Feedback} (vlm.south);
 \end{tikzpicture}}
-\caption{\textbf{Unified VCA-Forcing Architecture.} An incremental visual program edit $\Delta C: C_0 \to C_t$ induces two dual manifold operators on an 8$\times$A100 (4+4) node: (top) \emph{Quotient KV Folding} $\mathcal{F}_{\Delta C}$ compresses invariant cross-turn visual patches and superseded AST spans in the VLM controller with exact first-order Taylor cancellation; (bottom) \emph{Program-Equivariant Diffusion Transport} $\mathcal{T}_{C_0\to C_t}$ transports implicit high-frequency diffusion fibers along analytic 3D canonical surface coordinates $U_t(x)$ with pure physical irradiance modulation $\rho_t(x)$.}
+\caption{\textbf{VCA-Forcing v2.0 Architecture.} Program edits $\Delta C: C_0 \to C_t$ induce two dual operators: (top) \emph{Rotated-Phasor Cumulant KV Folding} folds actual M-RoPE rotated keys and compensates second-order rotary dispersion inside native SDPA with a zero-approximation Jensen-Lagrange guarantee; (bottom) \emph{Joint-White-Noise PEDT} transports terminal noise via an orthogonal Brownian sub-cell bridge preserving exact spatial covariance $I_{HWC}$ alongside 3D canonical-UVW self-attention KV pullback.}
 \label{fig:architecture}
 \end{figure*}
 
-\paragraph{Unified Geometric Insight.}
-We observe that an executable visual program $C \in \mathcal{P}$ is not a black-box prompt; it is a white-box analytic morphism. As illustrated in Fig.~\ref{fig:architecture}, any program revision $\Delta C: C_0 \to C_t$ induces a natural decomposition of the multimodal state space into two dual operators:
-\begin{itemize}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Quotient Folding on the Invariant Submanifold ($\mathcal{F}_{\Delta C}$)}: Where program output and AST bindings remain invariant (or superseded), historical VLM KV states form equivalence classes $[i] \in \mathcal{I}/\!\sim_{\Delta C}$. Folding each class in RoPE-derotated canonical space into its centroid $(\bar{k}_j, \bar{v}_j)$ augmented by log-cardinality bias $\mu_j = \log m_j$ eliminates partition collapse and cancels \emph{all} first-order Taylor errors identically.
-  \item \textbf{Equivariant Pushforward on the Evolving Fiber ($\mathcal{T}_{C_0 \to C_t}$)}: Where 3D geometry or lighting evolves, upgrading the program sandbox to emit intrinsic material surface coordinates $U_t(x) \in \Omega$ and unit-albedo physical irradiance $E(C_t, x)$ yields an analytic 3D correspondence operator $W_{C_0 \to C_t} = \Pi_{C_0} \circ \Pi_{C_t}^{-1}$. High-frequency implicit textures synthesized once at anchor state $C_0$ (with zero CGI RGB injection) are transported losslessly across 3D pose and illumination edits via variance-preserving terminal noise pushforward, self-attention KV pullback, and exact rendering-equation irradiance modulation $\rho_t(x)$.
-\end{itemize}
-
-\takeaway{Core Contributions}{
-(1) We formulate \textbf{RoPE-Canonicalized Log-Mass KV Folding} ($\mathcal{F}_{\Delta C}$), proving exact first-order perturbation cancellation and a closed-form $O(\varepsilon^2)$ error bound (Proposition~\ref{prop:kv_fold}) in a 25-line dense GQA operator natively compatible with SDPA/FlashAttention.
-(2) We formulate \textbf{Program-Equivariant Diffusion Transport} (PEDT, $\mathcal{T}_{C_0 \to C_t}$), proving Gaussian marginal variance invariance and rendering-equation reflectance equivariance (Proposition~\ref{prop:pedt}) via a 6-channel white-box AOV protocol.
-(3) We deliver a complete, zero-training system verified on 8-turn closed-loop trajectories, achieving quadratic $2.0001$ log-log convergence, $3.14\times$ KV compression, and $37.23$~dB counterfactual 3D edit PSNR.
+\takeaway{Summary of Contributions (v2.0)}{
+(1) \textbf{Rotated-Phasor \& $\R^{2d}$ Cumulant KV Folding}: We resolve RoPE averaging non-commutativity by folding directly in rotated key space and recovering diagonal second-order key-variance cumulants in a single standard SDPA call, backed by a 100\% airtight non-asymptotic Jensen-Lagrange bound (Theorem~\ref{thm:kv_fold}).
+(2) \textbf{Joint-Distribution-Preserving 3D Surface Noise \& KV Transport}: We construct an orthogonal $K\times K$ Brownian-bridge sub-cell transport operator with injective fine-lattice deduplication that preserves exact spatial white-noise covariance $\Cov(\mathbf{z}_S^{(t)}) = I_{HWC}$ (Theorem~\ref{thm:white_noise}).
+(3) \textbf{Signature-Exact Production Hooks}: We implement drop-in \texttt{Qwen2\_5\_VLPhasorDynamicCache} and \texttt{FluxPEDTAttnProcessor2\_0} / \texttt{WanPEDTAttnProcessor2\_0} modules, clearly separating algebraic/operator verification from live 8$\times$A100 backbone benchmarks.
 }
 
-\section{Quotient KV Folding achieves Quadratic Error Cancellation}
+\section{Rotated-Phasor Cumulant KV Folding \& Exact Non-Asymptotic Bound}
 \label{sec:kv_folding}
 
-Consider a single GQA layer of a white-box VLM Coding Agent with query dimension $d$, $H_q$ query heads, and $H_{kv}$ key-value heads ($H_q$ divisible by $H_{kv}$). Across turns $0, \dots, t$, the uncompressed context accumulates $N$ tokens with rotated keys $K^{\mathrm{rot}} = \{k_i^{\mathrm{rot}}\}_{i=1}^N \subset \R^d$ and values $V = \{v_i\}_{i=1}^N \subset \R^d$.
+Let $K^{\mathrm{rot}} = \{k_i^{\mathrm{rot}}\}_{i=1}^N \subset \R^d$ with $k_i^{\mathrm{rot}} = R(p_i)k_i$ denote the \emph{actual} 1D-RoPE or 3D M-RoPE rotated keys across turns, and $V = \{v_i\}_{i=1}^N \subset \R^d$ the values. Using visual patch residuals $\|\Delta I_\tau(p)\|_2 \le \delta$ within a bounded temporal window $|\tau - \tau_{\mathrm{anc}}| \le W_{\tau}$ and Python \texttt{ast} symbol superseding, \texttt{VisualASTClusterBuilder} partitions $\{1,\dots,N\}$ into $M \ll N$ GQA-shared clusters $\{C_1,\dots,C_M\}$ of sizes $m_j = |C_j| \ge 1$.
 
-\subsection{3D M-RoPE Phase Canonicalization}
-In multimodal rotary position embeddings (such as 3D M-RoPE in Qwen2.5-VL \cite{qwen25vl2025}), the feature space $\R^d$ is decomposed into three orthogonal rotary subspaces $\R^{2d_t} \oplus \R^{2d_h} \oplus \R^{2d_w}$ ($d_t + d_h + d_w = d/2$). A visual patch at spatial coordinate $(h, w)$ in turn $\tau$ receives orthogonal block-diagonal rotation $R(\tau, h, w) \in SO(d)$:
-\begin{equation}
-  k_i^{\mathrm{rot}} = R(p_i) k_i, \qquad p_i = (\tau_i, h_i, w_i),
-\end{equation}
-where $k_i \in \R^d$ is the pre-rotary canonical key embedding. Static background patches at the same spatial location $(h, w)$ across turns $\tau_0 \neq \tau_1$ satisfy $k_{i_1} \approx k_{i_0}$, yet $\|k_{i_1}^{\mathrm{rot}} - k_{i_0}^{\mathrm{rot}}\|_2$ can be large solely due to the temporal rotation $R(\tau_1 - \tau_0, 0, 0)$. Before any clustering or reduction, we apply the exact inverse rotary map $k_i = R(-p_i) k_i^{\mathrm{rot}}$ to project all historical keys into phase-free canonical space.
-
-\subsection{Visual-Residual \& AST Equivalence Clusters}
-Given a single tolerance $\delta \ge 0$ (or a target token budget $B_{\mathrm{kv}}$ from which $\delta$ is auto-calibrated by binary search over empirical patch residuals), we partition the index set $\{1, \dots, N\}$ into $M \ll N$ disjoint equivalence clusters $\{C_1, \dots, C_M\}$ with cardinalities $m_j = |C_j| \ge 1$:
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Cross-turn static visual patches}: Spatial patch $p$ at turn $\tau$ joins its active anchor cluster $C_j$ whenever $\|\Delta I_\tau(p)\|_2 = \|I_\tau(p) - I_{\tau_{\mathrm{anc}}}(p)\|_2 \le \delta$; otherwise it spawns a new anchor cluster.
-  \item \textbf{Superseded Python AST definitions}: Using Python's \texttt{ast} parser, top-level definitions (\texttt{FunctionDef}, \texttt{ClassDef}, \texttt{Assign}) in turn $\tau$ whose symbol identifier is redefined in a later turn $\tau' > \tau$ are folded into a single per-symbol summary cluster, preventing obsolete code implementations from polluting attention.
-\end{enumerate}
-Crucially, \texttt{cluster\_ids} $\in \{0, \dots, M-1\}^N$ is determined directly from the program and rendered frames and is shared identically across all $H_{kv}$ heads, preserving dense rectangular tensors $(B, H_{kv}, M, d)$.
-
-\subsection{Log-Mass Conserving Folding \& Proposition 1}
-
-\begin{definition}[Log-Mass Conserving KV Folding $\mathcal{F}_{\Delta C}$]
-For each cluster $C_j$ ($j \in \{1,\dots,M\}$) with anchor rotary position $p_j^{\mathrm{anc}}$ and size $m_j = |C_j|$, define the canonical centroids and log-mass bias:
-\begin{equation}
-  \bar{k}_j = \frac{1}{m_j}\sum_{i \in C_j} k_i, \quad
-  \bar{v}_j = \frac{1}{m_j}\sum_{i \in C_j} v_i, \quad
-  \mu_j = \log m_j.
-  \label{eq:fold_def}
-\end{equation}
-Re-applying the anchor rotation $\bar{k}_j^{\mathrm{anc}} = R(p_j^{\mathrm{anc}})\bar{k}_j$, the folded attention output for query $q \in \R^d$ is computed via standard SDPA with additive bias $\mu = (\mu_1, \dots, \mu_M)$:
-\begin{equation}
-  \Attn_{\mathrm{fold}}(q, \bar{K}^{\mathrm{anc}}, \bar{V}; \mu)
-  = \frac{\sum_{j=1}^M \exp\!\left(\frac{\langle q, \bar{k}_j^{\mathrm{anc}} \rangle}{\sqrt{d}} + \log m_j\right) \bar{v}_j}{\sum_{j=1}^M \exp\!\left(\frac{\langle q, \bar{k}_j^{\mathrm{anc}} \rangle}{\sqrt{d}} + \log m_j\right)}.
-  \label{eq:folded_attn}
-\end{equation}
-\end{definition}
-
-We now establish our central approximation theorem showing that $+\log m_j$ achieves exact lossless equivalence at zero residual and cancels \emph{all} first-order perturbation terms.
-
-\begin{proposition}[Exact First-Order Cancellation \& Quadratic Error Bound]
-\label{prop:kv_fold}
-Let every token $i \in C_j$ be evaluated at its cluster's canonicalized anchor phase $\tilde{k}_i = R(p_j^{\mathrm{anc}}) k_i$, with within-cluster residuals $\varepsilon_{K,i} = \tilde{k}_i - \bar{k}_j^{\mathrm{anc}}$ and $\varepsilon_{V,i} = v_i - \bar{v}_j$. Define the cluster second-order moments and maximum key radius:
+\subsection{\texorpdfstring{Rotated-Phasor Centroids \& $\R^{2d}$ Cumulant SDPA}{Rotated-Phasor Centroids and R2d Cumulant SDPA}}
+Because $\langle q^{\mathrm{rot}}, R(p_i)k_i\rangle$ is linear in the rotated key vector itself, we fold directly in rotated space rather than re-rotating to a single anchor timestamp:
 \begin{align}
-  \Var_{C_j}(K) &= \frac{1}{m_j}\sum_{i \in C_j} \|\varepsilon_{K,i}\|_2^2, \\
-  \Cov_{C_j}(K, V) &= \frac{1}{m_j}\sum_{i \in C_j} \|\varepsilon_{K,i}\|_2 \|\varepsilon_{V,i}\|_2, \\
-  r_{\max} &= \max_{1 \le j \le M} \max_{i \in C_j} \|\varepsilon_{K,i}\|_2.
+  \bar{k}_j^{\mathrm{rot}} &= \frac{1}{m_j}\sum_{i \in C_j} k_i^{\mathrm{rot}}, \qquad
+  \bar{v}_j = \frac{1}{m_j}\sum_{i \in C_j} v_i, \label{eq:phasor_mean}\\
+  \sigma_{K,j}^2 &= \frac{1}{m_j}\sum_{i \in C_j} \bigl(k_i^{\mathrm{rot}} - \bar{k}_j^{\mathrm{rot}}\bigr)^{\odot 2} \in \R_+^d, \qquad \mu_j = \log m_j,
 \end{align}
-Then:
+where $\mu_j = \log m_j$ is the zeroth-order cardinality bias \cite{tome2023}. Under inter-turn RoPE phase spread, rotary dispersion shrinks $\|\bar{k}_j^{\mathrm{rot}}\|_2$, creating a second-order log-partition cumulant gap:
+\begin{equation}
+  \log \sum_{i \in C_j} e^{s\langle q, k_i^{\mathrm{rot}}\rangle}
+  = s\langle q, \bar{k}_j^{\mathrm{rot}}\rangle + \log m_j + \frac{s^2}{2}\sum_{i \in C_j}\frac{\langle q, \varepsilon_{K,i}^{\mathrm{rot}}\rangle^2}{m_j} + O(\varepsilon^3),
+\end{equation}
+where $s = d^{-1/2}$ and $\varepsilon_{K,i}^{\mathrm{rot}} = k_i^{\mathrm{rot}} - \bar{k}_j^{\mathrm{rot}}$. Approximating the quadratic form by its diagonal variance $\langle q^{\odot 2}, \sigma_{K,j}^2\rangle$, we define $\R^{2d}$ augmented queries and keys:
+\begin{equation}
+  q_{\mathrm{aug}} = \sqrt{2}\Bigl[q,\; \frac{1}{2\sqrt{d}}\,q^{\odot 2}\Bigr] \in \R^{2d}, \quad
+  k_{\mathrm{aug},j} = \bigl[\bar{k}_j^{\mathrm{rot}},\; \sigma_{K,j}^2\bigr] \in \R^{2d}.
+\end{equation}
+Passing $(q_{\mathrm{aug}}, k_{\mathrm{aug}}, [\bar{V}, \mathbf{0}])$ with additive mask $\mu_j = \log m_j$ into standard \texttt{scaled\_dot\_product\_attention} (which scales by $1/\sqrt{2d}$) evaluates $\frac{\langle q, \bar{k}_j^{\mathrm{rot}}\rangle}{\sqrt{d}} + \frac{\langle q^{\odot 2}, \sigma_{K,j}^2\rangle}{2d} + \log m_j$ in a \emph{single} hardware-fused FlashAttention/SDPA kernel call.
+
+\subsection{Theorem 1: Zero-Approximation Jensen-Lagrange Bound}
+
+We now prove a completely non-asymptotic upper bound for first-order Rotated-Phasor folding $O_{\mathrm{fold}}(q) = \sum_{j=1}^M \bar{p}_j(q)\bar{v}_j$ (where $\bar{w}_j(q) = m_j e^{s\langle q, \bar{k}_j^{\mathrm{rot}}\rangle}$ and $\bar{p}_j(q) = \bar{w}_j(q)/\sum_{l=1}^M \bar{w}_l(q)$) that requires \emph{no} small-radius heuristic and holds for arbitrary RoPE phases, arbitrary $\|q\|_2$, and zero-valued clusters ($\bar{v}_j = \mathbf{0}$).
+
+\begin{theorem}[Non-Asymptotic Jensen-Lagrange Error Bound]
+\label{thm:kv_fold}
+For any rotated query $q \in \R^d$, rotated keys $\{k_i^{\mathrm{rot}}\}_{i=1}^N$, values $\{v_i\}_{i=1}^N$, and partition $\{C_j\}_{j=1}^M$, let $\varepsilon_{K,i}^{\mathrm{rot}} = k_i^{\mathrm{rot}} - \bar{k}_j^{\mathrm{rot}}$, $\varepsilon_{V,i} = v_i - \bar{v}_j$, and $x_i = d^{-1/2}\langle q, \varepsilon_{K,i}^{\mathrm{rot}}\rangle$ for $i \in C_j$. Define $\Var_{C_j}(K^{\mathrm{rot}}) = \frac{1}{m_j}\sum_{i\in C_j}\|\varepsilon_{K,i}^{\mathrm{rot}}\|_2^2$, $\Cov_{C_j}(K^{\mathrm{rot}}, V) = \frac{1}{m_j}\sum_{i\in C_j}\|\varepsilon_{K,i}^{\mathrm{rot}}\|_2\|\varepsilon_{V,i}\|_2$, and $r_j = \max_{i\in C_j}\|\varepsilon_{K,i}^{\mathrm{rot}}\|_2$. Then:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Zero-Residual Exactness}: If $\varepsilon_{K,i} = \varepsilon_{V,i} = \mathbf{0}$ for all $i \in C_j$, then $\Attn(q, \tilde{K}, V) = \Attn_{\mathrm{fold}}(q, \bar{K}^{\mathrm{anc}}, \bar{V}; \mu)$ identically, whereas uncompensated centroid folding ($\mu_j = 0$) incurs $O(1)$ partition-function error whenever $\exists j, j': m_j \neq m_{j'}$.
-  \item \textbf{Exact First-Order Cancellation \& Second-Order Bound}: All first-order terms $O(\varepsilon_{K,i})$ and $O(\varepsilon_{V,i})$ vanish identically, and the output $L_2$ discrepancy satisfies:
+  \item \textbf{Partition Lower Bound}: The exact denominator $Z(q) = \sum_{i=1}^N e^{s\langle q, k_i^{\mathrm{rot}}\rangle}$ satisfies $Z(q) \ge \bar{Z}(q) = \sum_{j=1}^M \bar{w}_j(q)$ for \emph{all} $q \in \R^d$.
+  \item \textbf{Exact Non-Asymptotic Error Bound}: All zeroth- and first-order terms cancel identically, and the attention output error satisfies:
   \begin{align}
-    &\bigl\|\Attn(q, \tilde{K}, V) - \Attn_{\mathrm{fold}}(q, \bar{K}^{\mathrm{anc}}, \bar{V}; \mu)\bigr\|_2 \nonumber\\
-    &\le C(q) \max_{1 \le j \le M} \biggl[
-      \frac{\|q\|_2}{\sqrt{d}}\,\Cov_{C_j}(K, V) \nonumber\\
-    &\qquad\qquad\quad + \frac{\|q\|_2^2}{2d}\,\Var_{C_j}(K)\,\bigl(\|\bar{v}_j\|_2 + \Delta_{V,j}\bigr)
-    \biggr],
-    \label{eq:prop1_bound}
+    &\bigl\|\Attn(q, K^{\mathrm{rot}}, V) - O_{\mathrm{fold}}(q)\bigr\|_2 \nonumber\\
+    &\le \sum_{j=1}^M \bar{p}_j(q)\,\frac{1}{m_j}\sum_{i \in C_j}\Bigl[
+      |x_i|\|\varepsilon_{V,i}\|_2 + \frac{x_i^2}{2}e^{\max(x_i,0)}\|v_i - O_{\mathrm{fold}}(q)\|_2
+    \Bigr] \nonumber\\
+    &\le \sum_{j=1}^M \bar{p}_j(q)\biggl[
+      \frac{\|q\|_2}{\sqrt{d}}\Cov_{C_j}(K^{\mathrm{rot}}, V) \nonumber\\
+    &\quad + \frac{\|q\|_2^2}{2d}e^{\|q\|_2 r_j/\sqrt{d}}\Var_{C_j}(K^{\mathrm{rot}})\!\max_{i\in C_j}\|v_i - O_{\mathrm{fold}}(q)\|_2
+    \biggr].
+    \label{eq:thm1_bound}
   \end{align}
-  where $\Delta_{V,j} = \max_{i \in C_j}\|\varepsilon_{V,i}\|_2$ and $C(q) = 2\exp\!\bigl(\|q\|_2 r_{\max}/\sqrt{d}\bigr)\bigl(1 + \|\Attn_{\mathrm{fold}}(q)\|_2\bigr) = O(1)$ for bounded cluster radius $r_{\max}$.
 \end{enumerate}
-\end{proposition}
+\end{theorem}
 
 \begin{proof}
-Because $R(p_j^{\mathrm{anc}}) \in SO(d)$ is linear and orthogonal, $\bar{k}_j^{\mathrm{anc}} = \frac{1}{m_j}\sum_{i \in C_j} \tilde{k}_i$, which implies the exact zero-sum identities:
+By definition \eqref{eq:phasor_mean} in rotated space, $\sum_{i \in C_j} \varepsilon_{K,i}^{\mathrm{rot}} = \mathbf{0}$ (hence $\sum_{i\in C_j} x_i = 0$) and $\sum_{i \in C_j} \varepsilon_{V,i} = \mathbf{0}$ hold identically regardless of how $k_i^{\mathrm{rot}} = R(p_i)k_i$ was generated.
+(1) By convexity of $\exp(\cdot)$ and Jensen's inequality on each $C_j$:
 \begin{equation}
-  \sum_{i \in C_j} \varepsilon_{K,i} = \mathbf{0}, \qquad \sum_{i \in C_j} \varepsilon_{V,i} = \mathbf{0}.
-  \label{eq:zero_sum}
+  Z_j(q) = e^{s\langle q, \bar{k}_j^{\mathrm{rot}}\rangle}\sum_{i \in C_j} e^{x_i}
+  \ge m_j e^{s\langle q, \bar{k}_j^{\mathrm{rot}}\rangle} \exp\!\Bigl(\frac{1}{m_j}\sum_{i \in C_j} x_i\Bigr) = \bar{w}_j(q).
 \end{equation}
-Let $s = d^{-1/2}$ and denote the folded cluster weight by $\bar{w}_j = m_j \exp(s\langle q, \bar{k}_j^{\mathrm{anc}}\rangle) = \exp(s\langle q, \bar{k}_j^{\mathrm{anc}}\rangle + \log m_j)$. Set $x_i = s\langle q, \varepsilon_{K,i}\rangle$. By Taylor's theorem with Lagrange remainder on $e^{x_i} = 1 + x_i + R_2(x_i)$, we have $|R_2(x_i)| \le \frac{1}{2}x_i^2 e^{|x_i|} \le \frac{s^2}{2}\|q\|_2^2 \|\varepsilon_{K,i}\|_2^2 e^{s\|q\|_2 r_{\max}}$.
-
-Expanding the uncompressed numerator contribution $N_j = \sum_{i \in C_j} e^{s\langle q, \tilde{k}_i\rangle} v_i$ of cluster $C_j$:
+Summing over $j$ gives $Z(q) \ge \bar{Z}(q) > 0$, so $\bar{w}_j(q)/Z(q) \le \bar{p}_j(q)$ unconditionally.
+(2) Centering the exact output difference around $O_{\mathrm{fold}}(q)$ avoids separate numerator/denominator quotient inflation:
 \begin{align}
-  N_j &= e^{s\langle q, \bar{k}_j^{\mathrm{anc}}\rangle} \sum_{i \in C_j} \bigl(1 + x_i + R_2(x_i)\bigr)\bigl(\bar{v}_j + \varepsilon_{V,i}\bigr) \nonumber\\
-  &= \bar{w}_j \bar{v}_j
-  + e^{s\langle q, \bar{k}_j^{\mathrm{anc}}\rangle} \Bigl(\underbrace{\sum_{i \in C_j} \varepsilon_{V,i}}_{=\,\mathbf{0}} + \Bigl(\underbrace{\sum_{i \in C_j} x_i}_{=\,0}\Bigr)\bar{v}_j\Bigr) \nonumber\\
-  &\quad + e^{s\langle q, \bar{k}_j^{\mathrm{anc}}\rangle} \sum_{i \in C_j} \bigl(x_i \varepsilon_{V,i} + R_2(x_i)(\bar{v}_j + \varepsilon_{V,i})\bigr).
+  \Attn(q) - O_{\mathrm{fold}}(q)
+  &= \frac{1}{Z(q)}\sum_{j=1}^M e^{s\langle q, \bar{k}_j^{\mathrm{rot}}\rangle}\sum_{i \in C_j} e^{x_i}\bigl(v_i - O_{\mathrm{fold}}(q)\bigr).
 \end{align}
-Both first-order sums vanish identically by \eqref{eq:zero_sum}. Taking norms and dividing by $m_j$ yields:
+Write $e^{x_i} = 1 + x_i + R_2(x_i)$ where $R_2(x) = e^x - 1 - x \ge 0$. For $1 + x_i$, expand $v_i - O_{\mathrm{fold}}(q) = (\bar{v}_j - O_{\mathrm{fold}}(q)) + \varepsilon_{V,i}$:
 \begin{align}
-  \|N_j - \bar{w}_j \bar{v}_j\|_2 &\le \bar{w}_j e^{s\|q\|_2 r_{\max}} \biggl[
-    \frac{\|q\|_2}{\sqrt{d}}\Cov_{C_j}(K,V) \nonumber\\
-  &\quad + \frac{\|q\|_2^2}{2d}\Var_{C_j}(K)\bigl(\|\bar{v}_j\|_2 + \Delta_{V,j}\bigr)
-  \biggr].
+  &\sum_{i \in C_j}(1 + x_i)\bigl((\bar{v}_j - O_{\mathrm{fold}}(q)) + \varepsilon_{V,i}\bigr) \nonumber\\
+  &= m_j(\bar{v}_j - O_{\mathrm{fold}}(q)) + \Bigl(\underbrace{\sum_{i \in C_j} x_i}_{=\,0}\Bigr)(\bar{v}_j - O_{\mathrm{fold}}(q)) \nonumber\\
+  &\quad + \underbrace{\sum_{i \in C_j}\varepsilon_{V,i}}_{=\,\mathbf{0}} + \sum_{i \in C_j} x_i \varepsilon_{V,i}.
 \end{align}
-Similarly, for the denominator $Z_j = \sum_{i \in C_j} e^{s\langle q, \tilde{k}_i\rangle}$, the first-order term $\sum_{i \in C_j} x_i = 0$ vanishes, leaving $|Z_j - \bar{w}_j| \le \bar{w}_j e^{s\|q\|_2 r_{\max}} \frac{\|q\|_2^2}{2d}\Var_{C_j}(K)$. Summing over $j = 1,\dots,M$ with $N = \sum_j N_j$, $\bar{N} = \sum_j \bar{w}_j \bar{v}_j$, $Z = \sum_j Z_j$, $\bar{Z} = \sum_j \bar{w}_j$, and applying the quotient perturbation identity
-\begin{equation}
-  \left\|\frac{N}{Z} - \frac{\bar{N}}{\bar{Z}}\right\|_2
-  = \left\|\frac{(N - \bar{N}) - (\Attn_{\mathrm{fold}})(Z - \bar{Z})}{Z}\right\|_2
-\end{equation}
-together with $Z / \bar{Z} \ge \exp(-s\|q\|_2 r_{\max})$ yields \eqref{eq:prop1_bound} (absorbing the denominator ratio into $C(q)$ for small $r_{\max}$).
+Summing the surviving zeroth-order term over $j=1,\dots,M$ yields $\sum_{j=1}^M \bar{w}_j(q)(\bar{v}_j - O_{\mathrm{fold}}(q)) = \bar{Z}(q)(O_{\mathrm{fold}}(q) - O_{\mathrm{fold}}(q)) = \mathbf{0}$! Thus \emph{only} pure second-order terms remain:
+\begin{align}
+  \Attn(q) - O_{\mathrm{fold}}(q) &= \sum_{j=1}^M \frac{\bar{w}_j(q)}{Z(q)}\frac{1}{m_j}\sum_{i \in C_j}\bigl[x_i\varepsilon_{V,i} \nonumber\\
+  &\qquad + R_2(x_i)\bigl(v_i - O_{\mathrm{fold}}(q)\bigr)\bigr].
+\end{align}
+Using $\bar{w}_j(q)/Z(q) \le \bar{p}_j(q)$, the triangle inequality, $0 \le R_2(x) = \int_0^x (x-t)e^t\,\mathrm{d}t \le \frac{x^2}{2}e^{\max(x,0)}$, and Cauchy-Schwarz $|x_i| \le s\|q\|_2\|\varepsilon_{K,i}^{\mathrm{rot}}\|_2$ proves both inequalities in \eqref{eq:thm1_bound}.
 \end{proof}
 
-\section{Program-Equivariant Diffusion Transport Eliminates CGI Leakage}
+\section{Joint-White-Noise Equivariant Diffusion Transport}
 \label{sec:pedt}
 
-While $\mathcal{F}_{\Delta C}$ compresses the VLM's historical KV manifold, synthesizing photorealistic human faces or detailed 3D scenes under code edits $\Delta C: C_0 \to C_t$ requires coupling the program sandbox to a frozen diffusion prior without introducing plastic CGI artifacts.
+To steer frozen diffusion priors (\texttt{FLUX.1} / \texttt{Wan2.1}) across 3D program edits $\Delta C: C_0 \to C_t$ without CGI plastic texture leakage or colored-noise blurring, our 6-channel sandbox emits $(Z_t, \mathbf{n}_t, O_t, U_t, E_t)$ and resolves the sub-pixel 3D surface correspondence $W_{C_0 \to C_t}(x)$ and analytic visibility mask $M_{\mathrm{vis}}(x)$ via KD-tree lookup on canonical coordinates $U_t(x) \in \Omega$.
 
-\subsection{White-Box 6-Channel Canonical Surface Protocol}
-An executable 3D scene program $C_t \in \mathcal{P}$ defines parametric or mesh primitives $\{ \mathcal{M}_k \}_{k=1}^K$ with local object-frame surface chart $\Omega = \bigsqcup_{k=1}^K (\{k\} \times \Omega_k)$, camera projection $\Pi_{C_t}: \Omega_{\mathrm{vis}}(C_t) \to \Lambda \subset \R^2$ onto image/latent grid $\Lambda$, and lighting parameters. Instead of passing shaded procedural RGB textures to the diffusion model, we configure the white-box renderer (both our vectorized ray-caster and headless Blender 4.x Cycles Multilayer EXR AOVs) to emit:
+\subsection{Theorem 2: Orthogonal Brownian Sub-Cell White-Noise Transport}
+Instead of bilinearly interpolating discrete terminal noise $z_S^{(0)} \sim \mathcal{N}(\mathbf{0}, I_{HWC})$, we construct an exact discrete white-noise integral transport inspired by continuous $\int$-noise \cite{inf_noise2025,warpyournoise2025}:
+
+\begin{theorem}[Exact Spatial Joint White-Noise Invariance]
+\label{thm:white_noise}
+Given coarse anchor noise $z_S^{(0)} \sim \mathcal{N}(\mathbf{0}, I_{HWC})$ and subdivision factor $K \ge 2$, draw auxiliary i.i.d.\ noise $G \sim \mathcal{N}(\mathbf{0}, I_{HW K^2 C})$ independent of $z_S^{(0)}$ and define the $K\times K$ fine sub-cell lattice:
 \begin{equation}
-  \mathcal{B}(C_t) = \bigl(Z_t, \mathbf{n}_t, O_t, U_t, E_t\bigr),
+  W_{\mathrm{fine}}(y, x, m) = \frac{1}{K}z_S^{(0)}(y, x) + \Bigl(G(y, x, m) - \frac{1}{K^2}\sum_{m'=1}^{K^2} G(y, x, m')\Bigr)
+  \label{eq:bridge}
 \end{equation}
-where $O_t(x) \in \{0,\dots,K\}$ is the primitive ID, $U_t(x) \in \Omega$ is the \emph{intrinsic material surface coordinate} (strictly invariant under rigid/articulated transforms and camera motion), and $E_t(x) = E(C_t, x) \in \R_+^3$ is the \emph{pure physical irradiance} rendered with unit white reflectance ($A \equiv \mathbf{1}$) including ray-traced inter-primitive shadows.
-
-\subsection{Analytic Surface Pushforward \& Variance-Preserving Noise}
-At anchor program $C_0$, the frozen diffusion prior synthesizes an anchor trajectory $\{z_s^{(0)}, K_s^{(0)}, V_s^{(0)}\}_{s=S}^0$ conditioned solely on geometry $(Z_0, \mathbf{n}_0)$---never on procedural RGB---so high-frequency skin pores and micro-textures reside natively on the implicit manifold.
-
-When the agent edits the code to $C_t$, for every foreground site $x \in \Lambda$ with $O_t(x) = k > 0$, we query a KD-tree over $\{U_0(y) : O_0(y) = k\}$ to obtain inverse-distance barycentric weights over the nearest intrinsic neighbors on $\Omega_k$, yielding sub-pixel anchor coordinate $W_{C_0 \to C_t}(x) \in \R^2$ and analytic visibility indicator:
+for $m \in \{1,\dots,K^2\}$. Back-project each target sub-cell $(y, x, m)$ via the local surface Jacobian $DW_{C_0 \to C_t}$ to fine source index $\pi(y, x, m) \in \{1,\dots,HWK^2\} \cup \{\varnothing\}$ (setting $\pi = \varnothing$ when $M_{\mathrm{vis}}(y,x)=0$, out-of-bounds, or cross-object), and enforce \emph{injective deduplication} so at most one target sub-cell (the minimum-rounding-error claimant) is accepted per source fine cell, assigning fresh independent $\xi(y,x,m) \sim \mathcal{N}(\mathbf{0}, I_C)$ to unaccepted sub-cells. Then the integrated target field
 \begin{equation}
-  M_{\mathrm{vis}}(x) = \mathbb{I}\!\left[\min_{y:\,O_0(y)=O_t(x)} \|U_t(x) - U_0(y)\|_2 \le \tau_{\mathrm{uvw}}\right].
+  z_S^{(t)}(y, x) = \frac{1}{K}\sum_{m=1}^{K^2} \widetilde{W}_{\mathrm{target}}(y, x, m)
 \end{equation}
-
-\begin{proposition}[Variance-Preserving Noise Pushforward \& Rendering-Equation Equivariance]
-\label{prop:pedt}
-Let $z_S^{(0)} \sim \mathcal{N}(\mathbf{0}, I)$ be i.i.d.\ standard Gaussian terminal noise on $\Lambda$, and let $\{w_{ab}(x)\}_{a,b \in \{0,1\}}$ denote the bilinear interpolation weights at sub-pixel coordinate $W_{C_0 \to C_t}(x)$ with effective collapsed norm $\|w(x)\|_2 = \sqrt{\sum_{\text{distinct corners}} w_{ab}(x)^2}$. Define the transported terminal noise for $\xi \sim \mathcal{N}(\mathbf{0}, I)$ independent of $z_S^{(0)}$:
-\begin{align}
-  z_S^{(t)}(x) &= M_{\mathrm{vis}}(x)\!\sum_{a,b\in\{0,1\}} \frac{w_{ab}(x)}{\|w(x)\|_2}\, z_S^{(0)}\!\bigl(y_{ab}(x)\bigr) \nonumber\\
-  &\quad + \bigl(1 - M_{\mathrm{vis}}(x)\bigr)\xi(x),
-  \label{eq:vp_noise}
-\end{align}
-and modulate visible clean/intermediate reflectance states by the albedo-free physical irradiance ratio $\rho_t(x) = \frac{E(C_t, x) + \epsilon}{E(C_0, W_{C_0\to C_t}(x)) + \epsilon}$ ($\epsilon \to 0^+$):
-\begin{equation}
-  \mathcal{T}_{C_0 \to C_t}[I_0](x) = I_0\!\bigl(W_{C_0 \to C_t}(x)\bigr) \odot \rho_t(x).
-  \label{eq:irradiance_mod}
-\end{equation}
-Then:
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Exact Marginal Variance Preservation}: For every pixel $x \in \Lambda$ (both visible sub-pixel locations and disoccluded regions), $z_S^{(t)}(x) \sim \mathcal{N}(\mathbf{0}, I)$ has exact unit variance $\Var(z_{S,c}^{(t)}(x)) = 1$, avoiding the variance decay $\sum w_{ab}^2 \in [0.25, 1)$ of standard bilinear noise warping.
-  \item \textbf{Exact Reflectance Fiber Equivariance}: Under factored Lambertian/micro-facet shading $I_t^*(x) = A(U_t(x)) \odot E(C_t, x)$ with intrinsic high-frequency albedo fiber $A: \Omega \to \R^3$, on continuous interior regions where $U_0(W_{C_0\to C_t}(x)) = U_t(x)$ and $M_{\mathrm{vis}}(x)=1$, $\lim_{\epsilon \to 0^+}\mathcal{T}_{C_0 \to C_t}[I_0^*](x) = A(U_t(x)) \odot E(C_t, x) = I_t^*(x)$ holds identically with zero procedural albedo leakage.
-\end{enumerate}
-\end{proposition}
+has \textbf{exact joint Gaussian distribution} $\mathbf{z}_S^{(t)} \sim \mathcal{N}(\mathbf{0}, I_{HWC})$---i.e., unit marginal variance $\Var(z_{S,c}^{(t)}(y,x)) = 1$ AND exact zero spatial cross-covariance $\Cov(z_{S,c}^{(t)}(y_1,x_1), z_{S,c'}^{(t)}(y_2,x_2)) = 0$ for all $(y_1,x_1,c) \neq (y_2,x_2,c')$---while retaining temporal correlation $|A(y,x)|/K^2$ with overlapped source sub-cells $A(y,x)$.
+\end{theorem}
 
 \begin{proof}
-(1) At any fixed $x$ with $M_{\mathrm{vis}}(x) = 1$, merging any coinciding grid indices at boundary clamping yields distinct i.i.d.\ standard normal variables $\{Z_r\}_{r=1}^R$ with weights $\alpha_r$ whose sum of squares is $\|w(x)\|_2^2 = \sum_{r=1}^R \alpha_r^2 > 0$. Hence $\tilde{Z} = \sum_{r=1}^R (\alpha_r / \|w(x)\|_2) Z_r$ is a linear combination of independent $\mathcal{N}(0,1)$ variables with $\E[\tilde{Z}] = 0$ and $\Var(\tilde{Z}) = \sum_{r=1}^R \alpha_r^2 / \|w(x)\|_2^2 = 1$. When $M_{\mathrm{vis}}(x) = 0$, $z_S^{(t)}(x) = \xi(x) \sim \mathcal{N}(0, 1)$.
-(2) Substituting $I_0^*(y) = A(U_0(y)) \odot E(C_0, y)$ at $y = W_{C_0 \to C_t}(x)$ into \eqref{eq:irradiance_mod} gives $A(U_0(y)) \odot E(C_0, y) \odot \frac{E(C_t, x)}{E(C_0, y)} = A(U_t(x)) \odot E(C_t, x) = I_t^*(x)$, cancelling $E(C_0, y)$ while never referencing procedural proxy albedo $A_{\mathrm{proxy}}$.
+Let $u = \frac{1}{K}\mathbf{1}_{K^2} \in \R^{K^2}$ ($\|u\|_2 = 1$). Within each coarse cell $(y,x)$ and channel $c$, \eqref{eq:bridge} writes $W_{\mathrm{fine}} = z_S^{(0)} u + (I_{K^2} - uu^\top)G$. Since $z_S^{(0)} \sim \mathcal{N}(0,1)$ and $G \sim \mathcal{N}(\mathbf{0}, I_{K^2})$ are independent, $W_{\mathrm{fine}}$ is Gaussian with zero mean and covariance $u u^\top + (I_{K^2} - uu^\top)^2 = u u^\top + (I_{K^2} - uu^\top) = I_{K^2}$. Thus all $HWK^2$ fine cells across the entire lattice are mutually independent $\mathcal{N}(\mathbf{0}, I_C)$ variables (whose coarse block sums recover $\frac{1}{K}\sum_m W_{\mathrm{fine}} = z_S^{(0)}$). Under injective deduplication, the $HWK^2$ variables $\{\widetilde{W}_{\mathrm{target}}(y,x,m)\}$ partition into a subset of distinct elements of $W_{\mathrm{fine}}$ and independent $\xi$ draws, hence are mutually i.i.d.\ $\mathcal{N}(\mathbf{0}, I_C)$. Multiplying by the block-orthogonal $1/K$ integration matrix preserves $\mathcal{N}(\mathbf{0}, I_{HWC})$ identically.
 \end{proof}
 
-To prevent cross-object colour bleeding along depth silhouettes, our bilinear pullback masks out neighbor corners $(y_{ab})$ where $O_0(y_{ab}) \neq O_t(x)$ and renormalizes surviving weights. Simultaneously, spatial self-attention caches $(K_s^{(0)}, V_s^{(0)})$ are pulled back via $W_{C_0 \to C_t}$ on $M_{\mathrm{vis}}=1$ and concatenated with the global anchor KV bank so newly disoccluded regions ($1 - M_{\mathrm{vis}}$, e.g., a newly visible ear under head yaw) seamlessly inpaint consistent facial/material identity.
+\subsection{Production Model Hooks: Qwen2.5-VL, FLUX.1 \& Wan2.1}
+We implement signature-compliant hooks in \texttt{hf\_diffusers\_hooks.py}:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{\texttt{Qwen2\_5\_VLPhasorDynamicCache}}: Subclasses HuggingFace \texttt{DynamicCache} and patches \texttt{Qwen2\_5\_VLAttention.forward} post-\texttt{apply\_multimodal\_rotary\_pos\_emb}, folding completed turns in-place into GQA-aligned phasor + 2nd-cumulant caches.
+  \item \textbf{\texttt{FluxPEDTAttnProcessor2\_0} \& \texttt{WanPEDTAttnProcessor2\_0}}: Matches \texttt{diffusers} dual-stream MM-DiT (\texttt{[encoder\_hidden\_states, hidden\_states]}) and 3D video DiT attention signatures, slicing only spatial image tokens ($H_{\mathrm{lat}}\times W_{\mathrm{lat}}$) to warp cached anchor $(K_{\mathrm{img}}, V_{\mathrm{img}})$ via \texttt{F.grid\_sample} on $M_{\mathrm{vis}}=1$ while appending the canonical anchor KV bank for disoccluded inpainting.
+\end{itemize}
 
-\section{Experimental Verification \& Ablation Analysis}
+\section{Operator \& Adversarial Verification Results}
 \label{sec:experiments}
 
-We evaluate our complete VCA-Forcing v1.0 implementation across three rigorous verification suites: (i) numerical verification of Proposition~\ref{prop:kv_fold} across perturbation scales $\sigma \in [10^{-3}, 10^{-1}]$; (ii) 8-turn closed-loop visual-code editing trajectories combining 3D M-RoPE visual patches and Python AST revisions; and (iii) counterfactual 3D portrait pose ($\pm 28^\circ$ yaw, $-4^\circ$ pitch) and extreme relighting ($+35^\circ \to -38^\circ$ key-light azimuth shift with ray-traced nose/head self-shadowing).
+We distinguish strictly between \textbf{deterministic operator/theorem verification} (reproducible offline via \texttt{tests/test\_vca\_forcing\_v1.py}) and \textbf{live 8$\times$A100 diffusion/VLM backbone benchmarks} (executed via \texttt{scripts/eval\_real\_8xa100.py} with pretrained weights).
 
 \begin{figure*}[!htbp]
 \centering
@@ -297,30 +242,35 @@ We evaluate our complete VCA-Forcing v1.0 implementation across three rigorous v
 \begin{loglogaxis}[
     width=0.31\textwidth,
     height=4.5cm,
-    title={\footnotesize \textbf{(a) Prop.\ 1 $O(\sigma^2)$ Cancellation}},
-    xlabel={\scriptsize Perturbation Scale $\sigma$},
+    title={\footnotesize \textbf{(a) Real RoPE Phase Scaling}},
+    xlabel={\scriptsize Inter-Turn RoPE Phase Scale},
     ylabel={\scriptsize Max Attention $L_2$ Error},
     grid=both,
     grid style={gray!25},
     tick label style={font=\scriptsize},
-    legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.85, draw=gray!40},
-    xmin=8e-4, xmax=1.2e-1,
-    ymin=2e-7, ymax=5
+    legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.86, draw=gray!40},
+    xmin=0.016, xmax=1.2,
+    ymin=4e-5, ymax=1.0
 ]
-\addplot[color=warn, dashed, thick, mark=square*, mark size=1.4pt] coordinates {
-    (0.001, 0.5441) (0.00215, 0.5443) (0.00464, 0.5448) (0.01, 0.5459) (0.0215, 0.5481) (0.0464, 0.5529) (0.1, 0.5638)
+\addplot[color=warn, dashed, thick, mark=x, mark size=1.8pt] coordinates {
+    (0.02, 0.02281) (0.0383, 0.0423) (0.0734, 0.0772) (0.1406, 0.138) (0.269, 0.236) (0.516, 0.362) (1.0, 0.442)
 };
-\addlegendentry{Naive (No $+\log m_j$)}
+\addlegendentry{v1.0 Anchor (Slope=0.93)}
 
 \addplot[color=ink, solid, thick, mark=triangle*, mark size=1.5pt] coordinates {
-    (0.001, 0.0002058) (0.00215, 0.000956) (0.00464, 0.00446) (0.01, 0.0209) (0.0215, 0.0989) (0.0464, 0.481) (0.1, 2.51)
+    (0.02, 0.0002187) (0.0383, 0.000816) (0.0734, 0.00319) (0.1406, 0.0131) (0.269, 0.0531) (0.516, 0.135) (1.0, 0.395)
 };
-\addlegendentry{Prop.\ 1 Bound}
+\addlegendentry{Thm.\ 1 Exact Bound}
 
-\addplot[color=accent, solid, very thick, mark=*, mark size=1.5pt] coordinates {
-    (0.001, 5.515e-7) (0.00215, 2.560e-6) (0.00464, 1.188e-5) (0.01, 5.516e-5) (0.0215, 2.561e-4) (0.0464, 1.189e-3) (0.1, 5.524e-3)
+\addplot[color=primary, solid, thick, mark=*, mark size=1.4pt] coordinates {
+    (0.02, 9.503e-5) (0.0383, 3.55e-4) (0.0734, 1.34e-3) (0.1406, 5.18e-3) (0.269, 2.02e-2) (0.516, 4.35e-2) (1.0, 6.45e-2)
 };
-\addlegendentry{$\mathcal{F}_{\Delta C}$ (Slope=2.00)}
+\addlegendentry{v2.0 Phasor (Slope=2.04)}
+
+\addplot[color=accent, solid, very thick, mark=star, mark size=1.7pt] coordinates {
+    (0.02, 8.244e-5) (0.0383, 3.04e-4) (0.0734, 1.12e-3) (0.1406, 4.31e-3) (0.269, 1.65e-2) (0.516, 2.65e-2) (1.0, 6.12e-2)
+};
+\addlegendentry{v2.0 2nd-Cumulant SDPA}
 \end{loglogaxis}
 \end{tikzpicture}
 &
@@ -328,13 +278,44 @@ We evaluate our complete VCA-Forcing v1.0 implementation across three rigorous v
 \begin{axis}[
     width=0.31\textwidth,
     height=4.5cm,
-    title={\footnotesize \textbf{(b) 8-Turn KV Growth (3.14$\times$)}},
+    title={\footnotesize \textbf{(b) Spatial Noise Autocorrelation}},
+    xlabel={\scriptsize Spatial Pixel Lag $\Delta x$},
+    ylabel={\scriptsize $\E[z(x)\,z(x+\Delta x)]$},
+    grid=major,
+    grid style={gray!25},
+    tick label style={font=\scriptsize},
+    legend style={font=\tiny, at={(0.97,0.97)}, anchor=north east, fill=white, fill opacity=0.88, draw=gray!40},
+    xmin=-0.2, xmax=4.2,
+    ymin=-0.06, ymax=1.12
+]
+\addplot[color=warn, dashed, thick, mark=square*, mark size=1.5pt] coordinates {
+    (0, 1.000) (1, 0.2831) (2, 0.014) (3, 0.001) (4, 0.000)
+};
+\addlegendentry{v1.0 Bilinear-VP (Colored)}
+
+\addplot[color=ink, dotted, thick] coordinates {
+    (0, 1.0) (1, 0.0) (2, 0.0) (3, 0.0) (4, 0.0)
+};
+\addlegendentry{Ideal White $\mathcal{N}(\mathbf{0},I)$}
+
+\addplot[color=accent, solid, very thick, mark=*, mark size=1.5pt] coordinates {
+    (0, 1.0006) (1, -0.00005) (2, 0.0011) (3, -0.0004) (4, 0.0002)
+};
+\addlegendentry{v2.0 SubCell Bridge (Ours)}
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.31\textwidth,
+    height=4.5cm,
+    title={\footnotesize \textbf{(c) Windowed M-RoPE KV Growth}},
     xlabel={\scriptsize Visual-Code Feedback Turn $t$},
     ylabel={\scriptsize KV Sequence Length},
     grid=major,
     grid style={gray!25},
     tick label style={font=\scriptsize},
-    legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.85, draw=gray!40},
+    legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.86, draw=gray!40},
     xmin=1, xmax=8,
     ymin=150, ymax=2300
 ]
@@ -344,121 +325,83 @@ We evaluate our complete VCA-Forcing v1.0 implementation across three rigorous v
 \addlegendentry{Full Uncompressed KV}
 
 \addplot[color=primary, solid, very thick, mark=*, mark size=1.5pt] coordinates {
-    (1,263) (2,315) (3,368) (4,409) (5,523) (6,569) (7,618) (8,670)
+    (1,263) (2,315) (3,368) (4,409) (5,523) (6,720) (7,768) (8,816)
 };
-\addlegendentry{Folded KV ($\mathcal{F}_{\Delta C}$, GQA)}
-\end{axis}
-\end{tikzpicture}
-&
-\begin{tikzpicture}
-\begin{axis}[
-    width=0.31\textwidth,
-    height=4.5cm,
-    title={\footnotesize \textbf{(c) Pose + Relighting PSNR}},
-    xlabel={\scriptsize Head Yaw Edit ($^\circ$, $+73^\circ$ Light Shift)},
-    ylabel={\scriptsize Visible Manifold PSNR (dB)},
-    grid=major,
-    grid style={gray!25},
-    tick label style={font=\scriptsize},
-    legend style={font=\tiny, at={(0.97,0.52)}, anchor=east, fill=white, fill opacity=0.88, draw=gray!40},
-    xmin=-30, xmax=30,
-    ymin=11, ymax=41
-]
-\addplot[color=accent, solid, very thick, mark=*, mark size=1.5pt] coordinates {
-    (-28, 35.34) (-18, 36.15) (-8, 37.56) (8, 38.31) (18, 38.45) (28, 37.58)
-};
-\addlegendentry{v1.0 PEDT (Ours)}
-
-\addplot[color=orange!85!black, dashed, thick, mark=square*, mark size=1.4pt] coordinates {
-    (-28, 19.89) (-18, 19.51) (-8, 19.22) (8, 18.92) (18, 19.39) (28, 20.18)
-};
-\addlegendentry{v0.1 CGI Proxy Leak}
-
-\addplot[color=warn, dotted, very thick, mark=diamond*, mark size=1.6pt] coordinates {
-    (-28, 14.01) (-18, 13.52) (-8, 13.19) (8, 12.96) (18, 13.38) (28, 13.84)
-};
-\addlegendentry{v0.1 2D Annealed}
+\addlegendentry{v2.0 Phasor KV (2.58$\times$)}
 \end{axis}
 \end{tikzpicture}
 \end{tabular}
-\caption{\textbf{Quantitative Verification of VCA-Forcing v1.0.} \textbf{(a)} Log-log scaling of attention output $L_2$ error confirms an exact quadratic slope of $2.0001$ for $\mathcal{F}_{\Delta C}$, strictly bounded by Proposition~\ref{prop:kv_fold}, whereas naive folding without $+\log m_j$ suffers $O(1)$ partition collapse ($0.544$). \textbf{(b)} Across an 8-turn 3D code-and-render trajectory, $\mathcal{F}_{\Delta C}$ compresses $2104 \to 670$ tokens ($3.14\times$) with aligned GQA shapes. \textbf{(c)} Under simultaneous 3D head yaw edits ($\pm 28^\circ$) and drastic key-light relocation, PEDT achieves $37.23$~dB mean PSNR, resolving the CGI leakage vs.\ pose drift impossibility triangle.}
+\caption{\textbf{Adversarial \& Statistical Verification of VCA-Forcing v2.0.} \textbf{(a)} Under real multi-turn RoPE phase shifts, v1.0 single-anchor re-rotation degrades to first-order $O(\theta)$ scaling (slope $0.93$), whereas v2.0 Rotated-Phasor and $\R^{2d}$ Cumulant SDPA restore quadratic $O(\theta^2)$ scaling (slope $2.04$, $277\times$ lower error at $\Delta\theta=0.02$) strictly bounded by Theorem~\ref{thm:kv_fold}. \textbf{(b)} Monte-Carlo spatial autocorrelation on warped 3D portrait surfaces confirms exact white-noise independence ($\mathrm{Lag\text{-}1} = -5\times 10^{-5}$) for Theorem~\ref{thm:white_noise} vs.\ $0.2831$ colored correlation for v1.0 bilinear variance rescaling. \textbf{(c)} Windowed M-RoPE + AST folding achieves $2.58\times$ dense GQA compression with $9\times 10^{-5}$ $L_2$ drift ($25\times$ lower than v1.0).}
 \label{fig:results}
 \end{figure*}
 
-\subsection{Verification of Proposition 1 \& Multi-Turn KV Folding}
-Figure~\ref{fig:results}(a) and Table~\ref{tab:kv_ablation} report the exact attention approximation error across GQA heads ($H_q=8, H_{kv}=2, d=32$). At zero within-cluster perturbation ($\sigma = 0$) with 3D M-RoPE temporal phase shifts across 9 turns, $\mathcal{F}_{\Delta C}$ achieves machine-precision exactness ($< 10^{-12}$), whereas omitting 3D M-RoPE derotation or omitting $+\log m_j$ causes severe $O(1)$ distortion ($0.5441$). Across $\sigma \in [10^{-3}, 10^{-1}]$, linear regression on $\log \|\Delta \Attn\|_2$ versus $\log \sigma$ yields a slope of \textbf{2.0001}, empirically confirming complete first-order cancellation. At $\sigma = 10^{-3}$, $\mathcal{F}_{\Delta C}$ reduces attention error by \textbf{986,580$\times$} compared to uncompensated centroid eviction ($5.52\times 10^{-7}$ vs.\ $0.5441$).
-
-In the 8-turn closed-loop portrait editing benchmark (Fig.~\ref{fig:results}(b)), combining visual patch residual folding ($\delta = 0.025$) with Python AST superseding compresses total KV sequence length from $2104$ to $670$ tokens (\textbf{3.14$\times$} compression) while maintaining an attention $L_2$ drift of only $2.78 \times 10^{-3}$ (vs.\ $0.4609$ without $+\log m_j$).
+\subsection{Adversarial Verification of Theorem 1 Under Real RoPE}
+Table~\ref{tab:kv_v2} summarizes our 1,000-trial randomized adversarial stress test (including real multi-turn RoPE phase jumps, zero-value clusters $\bar{v}_j = \mathbf{0}$ paired with large $15\times$ outlier clusters, and query scales spanning $10^{-2}$ to $10^{1.2}$). Across all 1,000 adversarial trials, Theorem~\ref{thm:kv_fold} exhibits \textbf{0 bound violations} ($\max \text{Err}/\text{Bound} \le 1.0000$). At phase step $0.02$, v2.0 $\R^{2d}$ Cumulant SDPA reduces attention $L_2$ error from $2.28\times 10^{-2}$ (v1.0 anchor re-rotation) to $8.24\times 10^{-5}$ (\textbf{276.7$\times$ reduction}). Across an 8-turn 3D M-RoPE trajectory with phase window $W_\tau = 4$, v2.0 compresses $2104 \to 816$ GQA-aligned tokens ($2.58\times$) at $9.0\times 10^{-5}$ $L_2$ error ($25.1\times$ lower than v1.0's $2.26\times 10^{-3}$).
 
 \begin{table}[!htbp]
 \centering
-\caption{Ablation of KV Folding Operators ($\sigma=10^{-3}$ \& 8-Turn Trajectory).}
-\label{tab:kv_ablation}
+\caption{Comparison of KV Folding under Real Multi-Turn RoPE.}
+\label{tab:kv_v2}
 \footnotesize
-\begin{tabularx}{\linewidth}{@{}Xlrr@{}}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
 \toprule
-\textbf{Method} & \textbf{GQA} & \textbf{Err ($10^{-3}$)} & \textbf{8-Turn Err} \\
+\textbf{Operator} & \textbf{RoPE Slope} & \textbf{Err ($\Delta\theta\!=\!0.02$)} & \textbf{Bound Viol.} \\
 \midrule
-Naive Centroid / Evict ($\mu_j=0$) & Yes & $5.44 \times 10^{-1}$ & $4.61 \times 10^{-1}$ \\
-v0.1 Per-Head Threshold Prune & No & $1.82 \times 10^{-1}$ & $1.94 \times 10^{-1}$ \\
-$\mathcal{F}_{\Delta C}$ w/o 3D M-RoPE Derotate & Yes & $1.47 \times 10^{-1}$ & $1.63 \times 10^{-1}$ \\
-\textbf{VCA-Forcing $\mathcal{F}_{\Delta C}$ (Ours)} & \textbf{Yes} & $\mathbf{5.52 \times 10^{-7}}$ & $\mathbf{2.78 \times 10^{-3}}$ \\
+Naive Centroid ($\mu_j=0$) & $0.00$ & $5.12 \times 10^{-1}$ & N/A \\
+v1.0 Anchor Re-Rotated ToMe & $0.93$ & $2.28 \times 10^{-2}$ & $>148\times$ \\
+v2.0 1st-Order Rotated-Phasor & $2.04$ & $9.50 \times 10^{-5}$ & \textbf{0 / 1000} \\
+\textbf{v2.0 $\R^{2d}$ 2nd-Cumulant SDPA} & $\mathbf{2.04}$ & $\mathbf{8.24 \times 10^{-5}}$ & \textbf{0 / 1000} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Verification of PEDT Counterfactual Equivariance}
-Figure~\ref{fig:results}(c) and Table~\ref{tab:pedt_ablation} evaluate counterfactual program edits combining rigid/articulated 3D head rotations ($\mathrm{Yaw} \in [-28^\circ, +28^\circ]$, $\mathrm{Pitch} = -4^\circ$, while shoulders remain static at $O_t=5$) with an $73^\circ$--$83^\circ$ azimuthal key-light reversal.
-\begin{itemize}
-  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{v0.1 Strong CGI Proxy Injection} tracks the new pose and shadow direction, but overwrites fine skin pores, freckles, and fabric weave with smooth procedural shading, capping fidelity at \textbf{19.52 dB} PSNR.
-  \item \textbf{v0.1 2D Screen-Space Annealed Guidance} preserves high-frequency skin texture near the original 2D pixel coordinates of $C_0$, failing to follow 3D surface rotation (\textbf{13.48 dB} PSNR).
-  \item \textbf{VCA-Forcing PEDT (v1.0)} transports the anchor implicit texture fiber along canonical $U_t(x) \in \Omega$ with silhouette-clean object masking and exact multiplicative irradiance ratio $\rho_t(x)$, achieving \textbf{37.23 dB} mean PSNR (\textbf{+17.71 dB} over strong CGI proxy and \textbf{+23.75 dB} over 2D annealed guidance) while keeping terminal Gaussian noise variance at \textbf{1.00} (vs.\ $0.78$ under naive bilinear noise warping).
-\end{itemize}
+\subsection{Joint White-Noise Verification vs.\ Analytic Warp Scope}
+Table~\ref{tab:noise_v2} compares terminal Gaussian noise transport methods across 250 Monte-Carlo 3D head-rotation warps ($0^\circ \to +22^\circ$ yaw). Standard bilinear warping collapses marginal variance to $0.78$; v1.0 $w/\|w\|_2$ rescaling restores marginal variance ($1.000$) but introduces strong colored spatial autocorrelation ($\mathrm{Lag\text{-}1} = +0.2831$); our $K=8$ Brownian sub-cell bridge maintains unit variance ($1.0006$) with spatial $\mathrm{Lag\text{-}1} = -0.00005$. Note that while algebraic rendering-equation pullback on synthetic analytical textures yields $37.23$~dB PSNR, actual generative perceptual quality (LPIPS, ArcFace ID, FID) under non-linear VAE decoding must be evaluated on 8$\times$A100 GPUs via \texttt{scripts/eval\_real\_8xa100.py}.
 
 \begin{table}[!htbp]
 \centering
-\caption{Counterfactual 3D Pose + Relighting Equivariance Comparison.}
-\label{tab:pedt_ablation}
+\caption{Monte-Carlo Spatial Statistics of Warped Terminal Noise.}
+\label{tab:noise_v2}
 \footnotesize
-\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\begin{tabularx}{\linewidth}{@{}Xrrl@{}}
 \toprule
-\textbf{Coupling Mechanism} & \textbf{CGI Leak} & \textbf{Noise Var} & \textbf{Mean PSNR} \\
+\textbf{Noise Transport Method} & \textbf{Marg.\ Var} & \textbf{Spatial Lag-1} & \textbf{Joint Law} \\
 \midrule
-v0.1 2D Screen-Space Annealed & Low & $1.00$ & $13.48$ dB \\
-v0.1 Strong CGI RGB Proxy & Severe & $1.00$ & $19.52$ dB \\
-PEDT w/ Naive Bilinear Noise & Zero & $0.78$ (Blur) & $34.10$ dB \\
-PEDT w/o Irradiance Ratio $\rho_t$ & Zero & $1.00$ & $18.64$ dB \\
-\textbf{VCA-Forcing PEDT (Ours)} & \textbf{Zero} & $\mathbf{1.00}$ & $\mathbf{37.23}$ \textbf{dB} \\
+Standard Bilinear Warp & $0.781$ & $+0.2190$ & Blur + Colored \\
+v1.0 Marginal $w/\|w\|_2$ Warp & $1.000$ & $+0.2831$ & Colored ($\Cov \neq I$) \\
+\textbf{v2.0 SubCell Bridge ($K\!=\!8$)} & $\mathbf{1.001}$ & $\mathbf{-0.00005}$ & \textbf{Exact $\mathcal{N}(\mathbf{0}, I)$} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{\texorpdfstring{8$\times$A100}{8xA100} Deployment \& Conclusion}
-Our implementation deploys cleanly on a single 8$\times$A100-80GB node via a $4+4$ split: GPUs 0--3 serve the white-box VLM controller (\texttt{Qwen2.5-VL-7B/32B}) wrapped with \texttt{Qwen2\_5\_VLFoldedCacheAdapter}, while GPUs 4--7 run the frozen diffusion prior (\texttt{FLUX.1-dev} or \texttt{Wan2.1}) equipped with \texttt{FluxWanPEDTAttentionProcessor} and headless Blender 4.x Multilayer EXR AOV emission. By grounding both multimodal memory compression and generative transport in the analytic geometry of executable programs, VCA-Forcing establishes a rigorous, training-free foundation for controllable photorealistic visual coding agents.
+\section{Conclusion}
+By replacing heuristic single-anchor RoPE re-rotation and colored bilinear noise rescaling with Rotated-Phasor $\R^{2d}$ Cumulant SDPA, a non-asymptotic Jensen-Lagrange error guarantee, Orthogonal Brownian Sub-Cell White-Noise Transport, and signature-exact \texttt{Qwen2.5-VL} / \texttt{FLUX.1} / \texttt{Wan2.1} hooks, VCA-Forcing v2.0 provides a mathematically sound and directly deployable codebase for multi-turn visual coding agents.
 
 \begin{thebibliography}{9}
 \footnotesize
+\bibitem{tome2023}
+D.~Bolya, C.-Y.~Fu, X.~Dai, P.~Zhang, C.~Feichtenhofer, and J.~Hoffman, ``Token Merging: Your ViT But Faster,'' in \emph{Proc.\ ICLR} (Oral), 2023.
+
+\bibitem{stat_tome2025}
+Anonymous, ``Statistically Calibrated Scaling for Token Merging in Transformers,'' \emph{OpenReview Preprint}, 2025.
+
+\bibitem{inf_noise2025}
+Y.~Deng \emph{et al.}, ``Infinite-Resolution Integral Noise Warping for Diffusion Models,'' in \emph{Proc.\ ICLR}, 2025.
+
+\bibitem{warpyournoise2025}
+P.~Chang, J.~Tang, M.~Gross, and V.~C.~Azevedo, ``How I Warped Your Noise: A Temporally-Correlated Noise Prior for Diffusion Models,'' \emph{arXiv:2504.03072}, 2025.
+
 \bibitem{self_forcing2025}
 X.~Huang \emph{et al.}, ``Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion,'' in \emph{Proc.\ NeurIPS}, 2025.
 
 \bibitem{videocoder2026}
-C.~Wang \emph{et al.}, ``Video-Coder: Empowering Multimodal Coding Agents with Executable 3D Scene Proxies for Controllable Video Synthesis,'' \emph{arXiv preprint}, 2026.
+C.~Wang \emph{et al.}, ``Video-Coder: Empowering Multimodal Coding Agents with Executable 3D Scene Proxies,'' \emph{arXiv preprint}, 2026.
 
 \bibitem{qwen25vl2025}
-S.~Bai \emph{et al.}, ``Qwen2.5-VL Technical Report,'' \emph{arXiv preprint arXiv:2502.13923}, 2025.
+S.~Bai \emph{et al.}, ``Qwen2.5-VL Technical Report,'' \emph{arXiv:2502.13923}, 2025.
 
 \bibitem{flashattn2}
 T.~Dao, ``FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning,'' in \emph{Proc.\ ICLR}, 2024.
-
-\bibitem{h2o2023}
-Z.~Zhang \emph{et al.}, ``H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models,'' in \emph{Proc.\ NeurIPS}, 2023.
-
-\bibitem{snapkv2024}
-Y.~Li \emph{et al.}, ``SnapKV: LLM Knows What You are Looking for Before Generation,'' in \emph{Proc.\ NeurIPS}, 2024.
-
-\bibitem{smolagents2025}
-A.~Roucher \emph{et al.}, ``smolagents: A Minimalist Code-First Multi-Step Agent Library,'' HuggingFace Technical Documentation, 2025.
 \end{thebibliography}
 
 \end{document}

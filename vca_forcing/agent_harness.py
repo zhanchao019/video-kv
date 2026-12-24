@@ -1,4 +1,10 @@
-"""Unified White-Box VCA-Forcing Agent Loop (smolagents-Compatible Controller)."""
+"""Unified White-Box VCA-Forcing v2.0 Agent Loop (smolagents-Compatible Controller).
+
+Stores REAL RoPE/M-RoPE rotated keys directly and folds them via Rotated-Phasor +
+Second-Order Diagonal Cumulant KV Folding (`phasor_cumulant_kv_fold`), completely
+eliminating the v1.0 single-anchor re-rotation error while maintaining 100% dense
+GQA tensors and exact Theorem 1 non-asymptotic upper bound auditing.
+"""
 
 from __future__ import annotations
 
@@ -8,12 +14,13 @@ from typing import Callable, List, Optional, Sequence, Tuple
 import numpy as np
 
 from .kv_folding import (
+    PhasorFoldedKV,
     RoPECanonicalizer,
     SecondOrderBoundDiagnostics,
     TurnModalityTokens,
     VisualASTClusterBuilder,
-    compute_second_order_bound,
-    log_mass_kv_fold,
+    compute_jensen_lagrange_bound,
+    phasor_cumulant_kv_fold,
 )
 from .pedt import CanonicalSurfaceBuffer, ProgramEquivariantTransport
 from .sandbox_3d import AnalyticProgramRenderer, SceneProgramConfig
@@ -33,6 +40,8 @@ class AgentTurnRecord:
 
 
 class FoldedKVCacheManager:
+    """White-box KV Cache manager folding REAL RoPE-rotated keys into Phasor + 2nd-Cumulant states."""
+
     def __init__(
         self,
         num_layers: int,
@@ -40,6 +49,7 @@ class FoldedKVCacheManager:
         head_dim: int,
         delta: float = 0.025,
         target_budget: Optional[int] = None,
+        max_turn_span: Optional[int] = 4,
         mrope_section: Optional[Tuple[int, int, int]] = None,
     ) -> None:
         self.num_layers = num_layers
@@ -49,10 +59,13 @@ class FoldedKVCacheManager:
             head_dim=head_dim, mrope_section=mrope_section
         )
         self.cluster_builder = VisualASTClusterBuilder(
-            delta=delta, target_budget=target_budget, fold_superseded_ast=True
+            delta=delta,
+            target_budget=target_budget,
+            fold_superseded_ast=True,
+            max_turn_span=max_turn_span,
         )
         self.turns: List[TurnModalityTokens] = []
-        self._k_canonical_layers: List[List[np.ndarray]] = [[] for _ in range(num_layers)]
+        self._k_rotated_layers: List[List[np.ndarray]] = [[] for _ in range(num_layers)]
         self._v_layers: List[List[np.ndarray]] = [[] for _ in range(num_layers)]
         self._positions_list: List[np.ndarray] = []
 
@@ -63,50 +76,52 @@ class FoldedKVCacheManager:
         layer_v: Sequence[np.ndarray],
         token_positions: np.ndarray,
     ) -> None:
+        """Stores ACTUAL RoPE/M-RoPE rotated keys directly (no destructive anchor re-rotation)."""
         self.turns.append(turn_meta)
         self._positions_list.append(token_positions)
         for l_idx in range(self.num_layers):
-            k_can = self.canonicalizer.derotate(layer_k_rotated[l_idx], token_positions)
-            self._k_canonical_layers[l_idx].append(np.asarray(k_can))
+            self._k_rotated_layers[l_idx].append(np.asarray(layer_k_rotated[l_idx]))
             self._v_layers[l_idx].append(np.asarray(layer_v[l_idx]))
 
     def get_folded_layer_cache(
         self, layer_idx: int
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
-        k_all = np.concatenate(self._k_canonical_layers[layer_idx], axis=2)
+    ) -> Tuple[PhasorFoldedKV, int, int]:
+        """Returns `(PhasorFoldedKV, raw_N, folded_M)` for `layer_idx`."""
+        k_rot_all = np.concatenate(self._k_rotated_layers[layer_idx], axis=2)
         v_all = np.concatenate(self._v_layers[layer_idx], axis=2)
-        pos_all = np.concatenate(self._positions_list, axis=1)
 
-        cluster_ids, anchor_idx, num_clusters = self.cluster_builder.build_clusters(self.turns)
-        k_bar, v_bar, log_mass_bias = log_mass_kv_fold(k_all, v_all, cluster_ids, num_clusters)
-
-        if pos_all.ndim == 2:
-            anchor_pos = np.take_along_axis(pos_all, anchor_idx, axis=1)
-        else:
-            anchor_pos = np.take_along_axis(pos_all, anchor_idx[:, :, None], axis=1)
-        k_bar_anchored = self.canonicalizer.rotate_anchor(k_bar, anchor_pos)
-        return k_bar_anchored, v_bar, log_mass_bias, k_all.shape[2], num_clusters
+        cluster_ids, _, num_clusters = self.cluster_builder.build_clusters(self.turns)
+        folded = phasor_cumulant_kv_fold(k_rot_all, v_all, cluster_ids, num_clusters)
+        return folded, k_rot_all.shape[2], num_clusters
 
     def audit_layer_bound(
-        self, layer_idx: int, q_probe: np.ndarray
+        self, layer_idx: int, q_rotated_probe: np.ndarray
     ) -> SecondOrderBoundDiagnostics:
-        k_all = np.concatenate(self._k_canonical_layers[layer_idx], axis=2)
+        """Audits exact uncompressed RoPE attention vs. Phasor & Cumulant folding + Theorem 1 bound,
+        and also records the legacy v1.0 anchor-rerotated error for direct regression comparison.
+        """
+        k_rot_all = np.concatenate(self._k_rotated_layers[layer_idx], axis=2)
         v_all = np.concatenate(self._v_layers[layer_idx], axis=2)
         pos_all = np.concatenate(self._positions_list, axis=1)
+
         cluster_ids, anchor_idx, num_clusters = self.cluster_builder.build_clusters(self.turns)
+
+        # Compute legacy v1.0 broken anchor-rerotated keys for direct ablation comparison
+        k_can_all = self.canonicalizer.derotate(k_rot_all, pos_all)
+        folded_can = phasor_cumulant_kv_fold(k_can_all, v_all, cluster_ids, num_clusters)
         if pos_all.ndim == 2:
             anchor_pos = np.take_along_axis(pos_all, anchor_idx, axis=1)
         else:
             anchor_pos = np.take_along_axis(pos_all, anchor_idx[:, :, None], axis=1)
-        return compute_second_order_bound(
-            q=q_probe,
-            k_canonical=k_all,
+        broken_k_bar_rot = self.canonicalizer.rotate(folded_can.k_phasor, anchor_pos)
+
+        return compute_jensen_lagrange_bound(
+            q_rotated=q_rotated_probe,
+            k_rotated=k_rot_all,
             v=v_all,
             cluster_ids=cluster_ids,
             num_clusters=num_clusters,
-            anchor_positions=anchor_pos,
-            token_positions=pos_all,
-            canonicalizer=self.canonicalizer,
+            broken_anchor_k_bar_rot=broken_k_bar_rot,
         )
 
 
@@ -117,6 +132,7 @@ class VCAForcingAgentHarness:
         patch_grid: Tuple[int, int] = (16, 16),
         kv_delta: float = 0.025,
         kv_budget: Optional[int] = None,
+        max_turn_span: Optional[int] = 4,
         uvw_tolerance: float = 0.055,
     ) -> None:
         self.renderer = AnalyticProgramRenderer(height=render_size[0], width=render_size[1])
@@ -127,6 +143,7 @@ class VCAForcingAgentHarness:
             head_dim=24,
             delta=kv_delta,
             target_budget=kv_budget,
+            max_turn_span=max_turn_span,
             mrope_section=(4, 4, 4),
         )
         self.pedt = ProgramEquivariantTransport(uvw_tolerance=uvw_tolerance)
@@ -243,12 +260,12 @@ class VCAForcingAgentHarness:
                 scale_h = 0.8 + 0.1 * h_i + 0.05 * l_idx
                 k_can[0, h_i] = np.roll(base_feats * scale_h, shift=h_i, axis=-1)
                 v_raw[0, h_i] = np.roll(base_feats * (1.1 - 0.08 * h_i), shift=2 * h_i, axis=-1)
-            k_rot = self.kv_manager.canonicalizer.rotate_anchor(k_can, positions)
+            k_rot = self.kv_manager.canonicalizer.rotate(k_can, positions)
             layer_k_rot.append(k_rot)
             layer_v.append(v_raw)
 
         self.kv_manager.append_turn(turn_meta, layer_k_rot, layer_v, positions)
-        _, _, _, raw_n, folded_m = self.kv_manager.get_folded_layer_cache(0)
+        _, raw_n, folded_m = self.kv_manager.get_folded_layer_cache(0)
         q_probe = gen.standard_normal((1, H_kv * 2, 6, D_vlm)) * 0.6
         diag = self.kv_manager.audit_layer_bound(0, q_probe)
 

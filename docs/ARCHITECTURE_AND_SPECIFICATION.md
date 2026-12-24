@@ -1,48 +1,53 @@
-# VCA-Forcing v1.0 系统架构设定、白盒协议与 8×A100 实验规范
+# VCA-Forcing v2.0 系统架构设定、真实模型 Hook 契约与 8×A100 实验规范
 
-本文档定义 `vca-forcing` 仓库的工程模块边界、六通道白盒渲染张量协议（AOV Specification）、VLM 与扩散底座的挂载接口约定，以及在 **8×A100 (80GB)** 节点上的标准实验矩阵设定。
+本文档定义 `vca-forcing` v2.0 的模块架构、算子张量契约、HuggingFace `transformers` / `diffusers` 真实挂载接口以及在 **8×A100 (80GB)** 集群上的评测规范。
 
-## 一、全局软件架构与模块职责
+---
+
+## 一、模块职责总览
 
 ```text
 vca_forcing/
-├── kv_folding.py          # 算子 I (F_{Delta C}): 对数质量守恒 KV 折叠、3D M-RoPE 去旋器、Prop. 1 上界审计器、Visual+AST 建簇器
-├── pedt.py                # 算子 II (T_{C_0->C_t}): 三维规范 UVW KD-Tree 亚像素对应、轮廓隔离双线性采样、方差守恒噪声推前、乘性辐照度调光
-├── sandbox_3d.py          # 六通道三维解析光线追踪沙盒 + Blender 4.x Multilayer EXR AOV 节点自动注入脚本生成器
-├── agent_harness.py       # 白盒 CodeAct 多轮闭环控制器（打通代码执行 -> 六通道渲染 -> PEDT 传输 -> VLM KV 折叠）
-└── hf_diffusers_hooks.py  # 生产级 8×A100 模型钩子：Qwen2_5_VLFoldedCacheAdapter 与 FluxWanPEDTAttentionProcessor
+├── kv_folding.py          # 算子 I (F_{Delta C}): 旋转相量质心 + R^{2D} SDPA 二阶累积量折叠 + 零近似 Jensen-Lagrange 定理上界 + 窗口化 M-RoPE/AST 建簇器
+├── pedt.py                # 算子 II (T_{C_0->C_t}): 正交布朗桥子胞元联合白噪声传输 (Cov=I) + 三维规范 UVW KD-Tree 对应 + 轮廓隔离 KV 拉回
+├── sandbox_3d.py          # 六通道三维解析光线追踪沙盒 + Blender 4.x Multilayer EXR AOV 节点脚本生成器
+├── agent_harness.py       # 白盒多轮闭环控制器（真实旋转空间相量折叠 + 每一轮自动核验 Theorem 1 非渐近上界）
+└── hf_diffusers_hooks.py  # 真实模型生产钩子：Qwen2_5_VLPhasorDynamicCache / Attention Patcher 与 FluxPEDTAttnProcessor2_0 / WanPEDTAttnProcessor2_0
+scripts/
+├── run_8xa100_pipeline.sh # 本地数学/对抗验证 + '--real-models' 8卡真实权重评测统一入口
+└── eval_real_8xa100.py    # 加载真实 Qwen/Qwen2.5-VL-7B-Instruct 与 black-forest-labs/FLUX.1-dev 的 GPU 评测器
 ```
 
-## 二、核心张量与接口协议规范（API & Tensor Contracts）
+---
 
-### 2.1 方向一：`log_mass_kv_fold` 与 `RoPECanonicalizer` 契约
-- **输入张量**：
-  - `k_canonical`: `(B, H_kv, N, D)` — 经 `RoPECanonicalizer.derotate(k_rot, positions)` 剥离轮次相对位置相位后的规范空间 Key 张量；
-  - `v`: `(B, H_kv, N, D)` — 原始 Value 张量；
-  - `cluster_ids`: `(B, N)`，`int64` $\in [0, M-1]$，在所有 GQA 注意力头间严格共享；
-  - `num_clusters`: `int` (`M <= N`)。
-- **输出张量**：
-  - `k_bar`: `(B, H_kv, M, D)` — 簇质心规范 Key，送入 SDPA 前调用 `RoPECanonicalizer.rotate_anchor(k_bar, anchor_pos)` 恢复锚点空间坐标；
-  - `v_bar`: `(B, H_kv, M, D)` — 簇质心 Value；
-  - `log_mass_bias`: `(B, 1, 1, M)` — 对数质量补偿偏置 $\mu_j = \log m_j$，直接作为 `attn_mask` 传入 `F.scaled_dot_product_attention`。
+## 二、核心接口契约（API & Hook Signatures）
 
-### 2.2 方向二：六通道白盒沙盒 `CanonicalSurfaceBuffer` 契约
+### 2.1 `phasor_cumulant_kv_fold` & `cumulant_sdpa_attention`
+- **关键前置约束**：输入 `k_rotated` `(B, H_kv, N, D)` **必须是已经施加过真实 1D RoPE 或 3D M-RoPE 旋转后的 Key 张量**，严禁复旋回单一锚点时间戳。
+- **返回结构 `PhasorFoldedKV`**：
+  - `k_phasor`: `(B, H_kv, M, D)` — 旋转相量一阶矩 $\bar{k}_j^{\text{rot}}$；
+  - `v_bar`: `(B, H_kv, M, D)` — Value 质心 $\bar{v}_j$；
+  - `log_mass_bias`: `(B, 1, 1, M)` — 零阶对数基数偏置 $\log m_j$（源自 ToMe Proportional Attention）；
+  - `k_var_diag`: `(B, H_kv, M, D)` — 簇内旋转键二阶中心方差 $\sigma_{K,j}^2 = \text{Var}_{C_j}(K^{\text{rot}})$。
+- **单次 SDPA 二阶累积量执行**：`cumulant_sdpa_attention(q_rotated, folded)` 在内部构造 $\mathbb{R}^{2D}$ 增广张量直接调用 `torch.nn.functional.scaled_dot_product_attention`。
 
-| 通道字段名 | 张量形状与类型 | 物理与几何定义 | 在 PEDT 中的角色与安全边界 |
-| :--- | :--- | :--- | :--- |
-| `rgb_proxy` | `(H, W, 3)` `float64` $\in [0, 1]$ | 程序化粗模预览图 | **仅供调试与基线对比**；严禁注入扩散去噪末期以防 CG 塑料感泄露 |
-| `depth` | `(H, W)` `float64` $\in (0, \infty]$ | 相机空间视线深度（背景为 $\infty$） | 锚点轮 $C_0$ 几何边界条件与遮挡一致性校验 |
-| `normal` | `(H, W, 3)` `float64` $\|\mathbf{n}\|_2=1$ | 世界坐标系单位外法线 | 锚点轮 $C_0$ 结构法线约束 |
-| `object_id` | `(H, W)` `int32` $\ge 0$ | 语义部件 / 铰接刚体 ID（`0` 为背景） | 跨物体对应隔离与深度轮廓边缘防渗色掩码 |
-| `canonical_uvw` | `(H, W, 3)` `float64` $\in \Omega$ | 物体局部固有物质点坐标（刚体/骨骼变换严格不变） | 构建解析推前算子 $W_{C_0 \to C_t}$ 与可见掩码 $M_{\text{vis}}$ |
-| `irradiance` | `(H, W, 3)` `float64` $\ge 0$ | 单位白反射率下的纯物理辐照度场 $E(C_t, x)$（含阴影） | 计算无反照率污染的乘性调光比 $\rho_t(x) = E_t(x)/E_0(W(x))$ |
+### 2.2 真实 HuggingFace / Diffusers 挂载契约
+1. **Qwen2.5-VL 接入（`hf_diffusers_hooks.py`）**：
+   - `install_qwen2_5_vl_phasor_folding(model)` 遍历并原地包装所有 `Qwen2_5_VLAttention` / `Qwen2_5_VLSdpaAttention` 层；
+   - 推理时传入 `past_key_values=Qwen2_5_VLPhasorDynamicCache(delta=0.025, max_turn_span=4, use_second_cumulant=True)`，每轮结束后调用 `cache.compress_completed_turns(turns_meta)` 原地压缩所有层的 GQA KV 张量。
+2. **FLUX.1 / Wan2.1 接入（`hf_diffusers_hooks.py`）**：
+   - `install_flux_pedt_processors(pipe.transformer, height_px, width_px)` 将双流 MM-DiT 处理器替换为签名完全兼容的 `FluxPEDTAttnProcessor2_0(attn, hidden_states, encoder_hidden_states=..., attention_mask=..., image_rotary_emb=...)`；
+   - 严格区分文本流 `encoder_hidden_states` 与空间图像流 `hidden_states`（16× 打包网格 `H//16 × W//16`），仅对图像流空间 KV 执行三维表面 `F.grid_sample` 推前与锚点参考库拼接。
 
-## 三、8×A100 (80GB) 硬件切分与消融实验矩阵
+---
 
-1. **GPUs `0..3`（VLM 控制域）**：部署 `Qwen2.5-VL-7B/32B`（`head_dim=128, mrope_section=(16,24,24)`），通过 `Qwen2_5_VLFoldedCacheAdapter` 原地折叠历史多轮 KV。
-2. **GPUs `4..7`（冻结扩散传输域）**：部署 `FLUX.1-dev` 或 `Wan2.1` / `Self-Forcing`，挂载 `FluxWanPEDTAttentionProcessor` 执行三维表面 Self-Attention KV 推前与物理辐照度比调光。
-3. **标准四组消融矩阵**：
-   - KV 算子消融：`Full-KV` vs. `SnapKV/H2O` vs. `Centroid-Only (无 +log m_j)` vs. `w/o 3D M-RoPE Derotate` vs. `VCA-Forcing F_{Delta C}`；
-   - 视觉+AST 双模态建簇消融；
-   - 扩散耦合消融：`v0.1 Strong CGI Proxy` vs. `v0.1 2D Annealed` vs. `PEDT w/ Naive Bilinear Noise` vs. `PEDT w/o Irradiance Ratio` vs. `VCA-Forcing PEDT`；
-   - 单变量预算比 $M/N$ 与传输截止步 $\tau_{\text{cut}}$ 平滑 Pareto 曲线。
+## 三、验证层级与诚实报告规范
+
+仓库严格区分**本地确定性算子/定理验证**与**8×A100 真实权重生成评测**：
+1. **本地无 GPU 可 100% 复现的算子与定理套件（`tests/test_vca_forcing_v1.py`）**：
+   - 1,000 组含真实跨轮 RoPE、零均值簇与极端 Query 范数的随机对抗检验（验证 Theorem 1 零击穿，同时复现旧版 v1.0 单锚点复旋 >150× 恶化反例）；
+   - 300 组蒙特卡洛三维表面非均匀形变下的空间自相关函数（ACF Lag 0..4）检验（证明联合白噪声 $\text{Cov}(\mathbf{z}) = I$）；
+   - 8 轮带窗口化 M-RoPE (`max_turn_span=4`) 与 AST 覆盖的闭环压缩基准。
+2. **8×A100 真实大模型评测（`bash scripts/run_8xa100_pipeline.sh --real-models`）**：
+   - 在真实 `Qwen/Qwen2.5-VL-7B-Instruct` 上测量多轮视觉代码修图的 Next-Token Logit KL 散度、实际 GPU 显存峰值（GB）与单步墙钟延迟（ms）；
+   - 在真实 `black-forest-labs/FLUX.1-dev` 上输出锚点图与三维姿态+改光编辑后的真实扩散生成图，供计算真实 LPIPS / ArcFace ID / FID。
