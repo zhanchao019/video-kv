@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vca-forcing"
+version = "1.0.0"
+description = "Program-Induced KV Manifold Operators for Visual Coding Agents (RoPE-Canonicalized Log-Mass KV Folding + Program-Equivariant Diffusion Transport)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "torch>=2.3.0",
+    "transformers>=4.49.0",
+    "diffusers>=0.32.0",
+    "smolagents>=1.9.0",
+    "accelerate>=1.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vca_forcing*"]

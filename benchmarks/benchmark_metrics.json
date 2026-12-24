@@ -1,0 +1,15 @@
+{
+  "direction_1_taylor_loglog_slope": 2.0001,
+  "direction_1_sigma_1e3_folded_error": 5.515060168137968e-07,
+  "direction_1_sigma_1e3_naive_error": 0.5441053085644169,
+  "direction_1_sigma_1e3_prop1_bound": 0.00020583862341305115,
+  "multi_turn_t8_raw_kv_tokens": 2104,
+  "multi_turn_t8_folded_kv_tokens": 670,
+  "multi_turn_t8_compression_ratio": 3.14,
+  "multi_turn_t8_folded_l2_error": 0.0027802180892496,
+  "multi_turn_t8_naive_l2_error": 0.460881542596299,
+  "direction_2_mean_pedt_psnr_db": 37.23,
+  "direction_2_mean_v01_cgi_leak_psnr_db": 19.52,
+  "direction_2_mean_v01_2d_drift_psnr_db": 13.48,
+  "figure_path": "/tmp/vca_forcing_v1/benchmarks/vca_forcing_v1_verification.png"
+}
